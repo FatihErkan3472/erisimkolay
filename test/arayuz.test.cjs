@@ -149,3 +149,55 @@ test('çoklu sayfa: Durdur kalanları atlar, odak kaybolmaz',async t=>{
  assert.notEqual(await page.evaluate(()=>document.activeElement.tagName),'BODY');
  await page.context().close();
 });
+
+test('koyu tema: zemin koyu, odak halkası görünür',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ for(const sayfa of ['index.html','rehber.html','elle-kontrol.html']){
+  const page=await sayfaAc(tam.adres+'/'+sayfa);
+  const zemin=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);
+  assert.equal(zemin,'rgb(11, 16, 32)',sayfa);
+  await page.context().close();
+ }
+ const page=await sayfaAc(tam.adres+'/');
+ await page.focus('#site-url');
+ const o=await page.evaluate(()=>{const s=getComputedStyle(document.activeElement);return {stil:s.outlineStyle,genislik:parseFloat(s.outlineWidth),golge:s.boxShadow};});
+ assert.ok((o.stil!=='none'&&o.genislik>=2)||o.golge!=='none',JSON.stringify(o));
+ await page.context().close();
+});
+
+test('baskı kipinde rapor beyaz',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await sayfaAc(tam.adres+'/');
+ await page.emulateMedia({media:'print'});
+ assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(255, 255, 255)');
+ await page.context().close();
+});
+
+test('yüksek kontrast kipinde düğme ve alan kenarlıkları var',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await sayfaAc(tam.adres+'/');
+ await page.emulateMedia({forcedColors:'active'});
+ for(const s of ['#site-url','#scan-button','#scan-demo-fixed']){
+  const g=await page.evaluate(s=>parseFloat(getComputedStyle(document.querySelector(s)).borderTopWidth),s);
+  assert.ok(g>=1,s);
+ }
+ await page.context().close();
+});
+
+test('baskıda menü, form ve araçlar gizlenir',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await sayfaAc(tam.adres+'/');
+ await page.emulateMedia({media:'print'});
+ for(const s of ['.site-header','.intro-band','#diger-araclar','#kod-alani','footer'])
+  assert.equal(await page.evaluate(s=>getComputedStyle(document.querySelector(s)).display,s),'none',s);
+ await page.context().close();
+});
+
+test('rehber ve elle kontrol özet kutusu düzenli',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ for(const sayfa of ['rehber.html','elle-kontrol.html']){
+  const page=await sayfaAc(tam.adres+'/'+sayfa);
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.spec-ledger')).display),'grid',sayfa);
+  await page.context().close();
+ }
+});

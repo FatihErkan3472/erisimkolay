@@ -151,12 +151,12 @@ test('çoklu sayfa: Durdur kalanları atlar, odak kaybolmaz',async t=>{
  await page.context().close();
 });
 
-test('koyu tema: zemin koyu, odak halkası görünür',async t=>{
+test('zemin beyaz, odak halkası görünür',async t=>{
  if(!tarayici)return t.skip('tarayıcı yok');
  for(const sayfa of ['index.html','rehber.html','elle-kontrol.html']){
   const page=await sayfaAc(tam.adres+'/'+sayfa);
   const zemin=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);
-  assert.equal(zemin,'rgb(11, 16, 32)',sayfa);
+  assert.equal(zemin,'rgb(255, 255, 255)',sayfa);
   await page.context().close();
  }
  const page=await sayfaAc(tam.adres+'/');

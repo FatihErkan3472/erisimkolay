@@ -57,16 +57,25 @@ test('taranan sayfa WebSocket ve WebRTC ile dışarı bağlanamaz',async t=>{
  const port=sunucu.address().port;
  const tarayici=await tarayiciAc();
  try{
-  const context=await tarayici.newContext({offline:true});
+  // offline kapalı: engelin yalnızca vekil ve kanal kapatmadan geldiği doğrulanır.
+  const context=await tarayici.newContext();
   await kanallariKapat(context);
   const page=await context.newPage();
   await page.setContent('<p>deneme</p>');
   const sonuc=await page.evaluate(async port=>{
    const ws=await new Promise(r=>{try{const w=new WebSocket('ws://127.0.0.1:'+port);w.onopen=()=>r('acildi');w.onclose=w.onerror=()=>r('kapali');setTimeout(()=>r('zaman'),3000);}catch{r('engellendi');}});
-   return {ws,rtc:typeof RTCPeerConnection};
+   // Worker içinden: sayfa betikleriyle değil, ağ katmanında engellenmeli.
+   const kod=`const sonuc=[];const bitir=()=>postMessage(sonuc);
+    try{const w=new WebSocket('ws://127.0.0.1:${port}');w.onopen=()=>{sonuc.push('ws-acildi');};w.onerror=()=>sonuc.push('ws-hata');}catch{sonuc.push('ws-yok');}
+    fetch('http://127.0.0.1:${port}/').then(()=>sonuc.push('fetch-acildi'),()=>sonuc.push('fetch-hata'));
+    if(self.WebTransport){try{new WebTransport('https://127.0.0.1:${port}/').ready.catch(()=>{});}catch{}}
+    setTimeout(bitir,2500);`;
+   const worker=await new Promise(r=>{const w=new Worker(URL.createObjectURL(new Blob([kod],{type:'text/javascript'})));w.onmessage=e=>r(e.data);w.onerror=()=>r(['worker-hata']);setTimeout(()=>r(['zaman']),5000);});
+   return {ws,rtc:typeof RTCPeerConnection,worker};
   },port);
   assert.notEqual(sonuc.ws,'acildi');
   assert.equal(sonuc.rtc,'undefined');
+  assert.ok(!sonuc.worker.includes('ws-acildi')&&!sonuc.worker.includes('fetch-acildi'),'worker: '+sonuc.worker.join(','));
   assert.equal(baglanti,0,'sayfa yerel sunucuya bağlandı');
  }finally{await tarayici.close();sunucu.close();}
 });

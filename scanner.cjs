@@ -73,14 +73,20 @@ async function download(value, budget, redirects=0) {
     // Açılmış boyut da taramanın ortak bütçesinden düşülür (sıkıştırma bombasına karşı).
     let body=Buffer.concat(chunks);
     const enc=String(res.headers['content-encoding']||'').trim().toLowerCase();
-    const kalan=ACIK_SINIR-budget.acik;
-    try{
-     const tur=enc==='x-gzip'?'gzip':enc;
-     if(ac[tur]){if(kalan<=0)throw Error();body=await ac[tur](body,{maxOutputLength:Math.min(30_000_000,kalan)});}
-     else if(enc&&enc!=='identity'){reject(Error(`Desteklenmeyen sıkıştırma: ${enc}`));return;}
-    }catch{reject(Error('Sıkıştırılmış yanıt açılamadı veya boyut sınırını aştı.'));return;}
-    budget.acik+=body.length;
-    if(budget.acik>ACIK_SINIR){reject(Error('Tarama boyut sınırına ulaştı.'));return;}
+    const tur=enc==='x-gzip'?'gzip':enc;
+    if(!ac[tur]){
+     if(enc&&enc!=='identity'){reject(Error(`Desteklenmeyen sıkıştırma: ${enc}`));return;}
+     budget.acik+=body.length;
+     if(budget.acik>ACIK_SINIR){reject(Error('Tarama boyut sınırına ulaştı.'));return;}
+     resolve({status:res.statusCode,headers:res.headers,body,url:url.href});return;
+    }
+    // Paralel açmalar bütçeyi aşmasın diye üst sınır beklemeden önce ayrılır, kullanılmayan kısım sonra iade edilir.
+    const ayrilan=Math.min(30_000_000,ACIK_SINIR-budget.acik);
+    if(ayrilan<=0){reject(Error('Tarama boyut sınırına ulaştı.'));return;}
+    budget.acik+=ayrilan;
+    try{body=await ac[tur](body,{maxOutputLength:ayrilan});}
+    catch{budget.acik-=ayrilan;reject(Error('Sıkıştırılmış yanıt açılamadı veya boyut sınırını aştı.'));return;}
+    budget.acik-=ayrilan-body.length;
     resolve({status:res.statusCode,headers:res.headers,body,url:url.href});
    });
   });
@@ -88,9 +94,12 @@ async function download(value, budget, redirects=0) {
  });
 }
 // Playwright'ın kendi Chromium'u kuruluysa o, değilse bilgisayardaki Edge, o da yoksa Chrome kullanılır.
-// Taranan sayfalar güvenilmeyen içeriktir: Chromium sandbox'ı her zaman açıktır (Playwright varsayılanı kapalıdır),
-// WebRTC'nin vekil dışı UDP bağlantıları kapatılır. Sandbox başlatılamazsa sandbox'sız çalışmaya dönülmez.
-const TARAYICI_ARGS=['--force-webrtc-ip-handling-policy=disable_non_proxied_udp','--webrtc-ip-handling-policy=disable_non_proxied_udp'];
+// Taranan sayfalar güvenilmeyen içeriktir: Chromium sandbox'ı her zaman açıktır (Playwright varsayılanı kapalıdır).
+// Tarayıcının kendi ağ bağlantıları (sayfa, worker, WebSocket, WebTransport, WebRTC) var olmayan bir vekile
+// yönlendirilir ve hepsi başarısız olur; loopback da muaf değildir. Meşru içerik yalnızca context.route ile,
+// DNS'e sabitlenmiş Node isteklerinden gelir (route.fulfill ağa çıkmaz). Sandbox başlamazsa sandbox'sız çalışılmaz.
+const TARAYICI_ARGS=['--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=<-loopback>',
+ '--force-webrtc-ip-handling-policy=disable_non_proxied_udp','--webrtc-ip-handling-policy=disable_non_proxied_udp'];
 async function tarayiciAc() {
  const secenekler=[];
  if(fs.existsSync(playwright.chromium.executablePath()))secenekler.push({});

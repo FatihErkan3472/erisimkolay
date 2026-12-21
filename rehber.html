@@ -12,6 +12,7 @@
 <meta property="og:image" content="https://fatiherkan3472.github.io/erisimkolay/og-gorsel.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="stil.css">
+<script src="hareket.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#ana-icerik">Ana içeriğe geç</a>
@@ -77,9 +78,28 @@
 
   <div id="liste"></div>
 
-  <footer>
-    <span>ErişimKolay <span class="brand-version">v0.9</span> — Öğrenci araştırma projesi</span>
-    <span>Otomatik kurallar erişilebilirliğin yalnızca bir kısmını kontrol eder; kalanı için <a href="elle-kontrol.html">elle kontrol listesini</a> kullan.</span>
+  <footer class="site-footer">
+    <div class="altbilgi-ust">
+      <div class="altbilgi-marka">
+        <p class="altbilgi-ad">ErişimKolay <span class="brand-version">v0.9</span></p>
+        <p>Türkçe web erişilebilirliği kontrol aracı. Öğrenci araştırma projesi.</p>
+      </div>
+      <div>
+        <p class="altbilgi-baslik">Dayandığı standartlar</p>
+        <ul>
+          <li>WCAG 2.2 (A ve AA başarı ölçütleri)</li>
+          <li>Aile ve Sosyal Hizmetler Bakanlığı A seviyesi kontrol listesi</li>
+        </ul>
+      </div>
+      <div>
+        <p class="altbilgi-baslik">Altyapı</p>
+        <ul>
+          <li>Kontrol motoru: axe-core 4.10.3 (MPL 2.0)</li>
+          <li>Yazı tipleri: Atkinson Hyperlegible Next, IBM Plex Mono (SIL OFL 1.1)</li>
+        </ul>
+      </div>
+    </div>
+    <p class="altbilgi-not">Otomatik kurallar erişilebilirliğin yalnızca bir kısmını kontrol eder; kalanı için <a href="elle-kontrol.html">elle kontrol listesini</a> kullan.</p>
   </footer>
 </main>
 

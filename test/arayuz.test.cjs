@@ -201,3 +201,27 @@ test('rehber ve elle kontrol özet kutusu düzenli',async t=>{
   await page.context().close();
  }
 });
+
+test('üst bölüm çizimi geniş ekranda görünür, dar ekranda taşmaz',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ let page=await sayfaAc(tam.adres+'/');
+ assert.ok(await page.locator('.hero-gorsel svg').isVisible());
+ assert.equal(await page.locator('.hero-gorsel').getAttribute('aria-hidden'),'true');
+ await page.context().close();
+ page=await sayfaAc(tam.adres+'/',375);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth)<=375);
+ await page.context().close();
+});
+
+test('menü kaydırınca belirginleşir, altbilgi standartları anar',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ for(const sayfa of ['index.html','rehber.html','elle-kontrol.html']){
+  const page=await sayfaAc(tam.adres+'/'+sayfa);
+  assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('js-hareket')),true,sayfa);
+  await page.evaluate(()=>scrollTo(0,400));
+  await page.waitForFunction(()=>document.querySelector('.site-header').classList.contains('kaydirildi'),{},{timeout:5000});
+  const alt=await page.locator('footer.site-footer').innerText();
+  for(const ifade of ['WCAG 2.2','Bakanlığı','axe-core'])assert.ok(alt.includes(ifade),sayfa+': '+ifade);
+  await page.context().close();
+ }
+});

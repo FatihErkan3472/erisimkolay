@@ -15,6 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="stil.css">
+<script src="hareket.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#arama">Ana içeriğe geç</a>
@@ -44,7 +45,8 @@
 <section class="intro-band" id="arama" aria-labelledby="hero-title">
   <div class="intro-inner">
     <div class="intro-copy">
-      <h1 id="hero-title">Sitende erişilebilirlik hatası var mı?</h1>
+      <p class="ust-etiket">60 kural · WCAG 2.2 · Bakanlık A listesi</p>
+      <h1 id="hero-title">Sitende <span class="vurgu">erişilebilirlik</span> hatası var mı?</h1>
       <p>Sitenin adresini yaz ve Tara'ya bas. Engelli ziyaretçileri zorlayan hataları, sayfada nerede olduklarını ve nasıl düzeltileceklerini Türkçe olarak gösterir.</p>
     </div>
     <form id="scan-form" class="hero-form">
@@ -63,6 +65,46 @@
       <p class="hero-not muted sunucu">Yalnızca giriş gerektirmeyen ve kontrol etmeye yetkili olduğun siteleri tara.</p>
       <button type="button" id="scan-demo" class="link-dugme">İnternet yoksa: hatalı örnek sayfayı tara</button>
     </form>
+    <div class="hero-gorsel" aria-hidden="true">
+      <svg viewBox="0 0 400 300" width="400" height="300" focusable="false">
+        <defs>
+          <linearGradient id="tarama-isigi" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#4cc9f0" stop-opacity="0"/>
+            <stop offset="0.85" stop-color="#4cc9f0" stop-opacity="0.35"/>
+            <stop offset="1" stop-color="#4cc9f0" stop-opacity="0.9"/>
+          </linearGradient>
+          <clipPath id="pencere-ici"><rect x="12" y="44" width="376" height="244" rx="4"/></clipPath>
+        </defs>
+        <rect class="pencere" x="1" y="1" width="398" height="298" rx="14"/>
+        <circle cx="24" cy="22" r="5" fill="#f05252"/><circle cx="40" cy="22" r="5" fill="#d4a72c"/><circle cx="56" cy="22" r="5" fill="#2fbf71"/>
+        <rect class="adres-cubugu" x="76" y="12" width="230" height="20" rx="10"/>
+        <text class="adres-yazi" x="90" y="26">ornek-site.com</text>
+        <g class="sayfa-taslagi">
+          <rect x="28" y="60" width="150" height="14" rx="4"/>
+          <rect x="300" y="62" width="70" height="10" rx="5"/>
+          <rect class="gorsel-blok" x="28" y="92" width="160" height="104" rx="6"/>
+          <path class="dag" d="M44 184 L84 140 L112 168 L132 150 L172 184 Z"/>
+          <circle class="gunes" cx="150" cy="120" r="10"/>
+          <rect x="208" y="96" width="160" height="10" rx="5"/>
+          <rect x="208" y="116" width="140" height="10" rx="5"/>
+          <rect x="208" y="136" width="150" height="10" rx="5"/>
+          <rect class="soluk" x="208" y="156" width="120" height="10" rx="5"/>
+          <rect x="28" y="216" width="220" height="34" rx="6" class="alan"/>
+          <rect x="262" y="216" width="106" height="34" rx="6" class="dugme-blok"/>
+        </g>
+        <g clip-path="url(#pencere-ici)">
+          <rect class="tarama-cizgisi" x="12" y="-56" width="376" height="56" fill="url(#tarama-isigi)"/>
+        </g>
+        <rect class="isaret isaret-1" x="22" y="86" width="172" height="116" rx="8"/>
+        <rect class="isaret isaret-2" x="202" y="150" width="132" height="22" rx="6"/>
+        <rect class="isaret isaret-3" x="256" y="210" width="118" height="46" rx="8"/>
+        <g class="rozet">
+          <rect x="286" y="262" width="96" height="26" rx="13"/>
+          <circle cx="302" cy="275" r="5" fill="#f05252"/>
+          <text x="314" y="280">3 sorun</text>
+        </g>
+      </svg>
+    </div>
   </div>
 </section>
 
@@ -236,9 +278,28 @@
     <p class="panel-lead">Gönüllü katılımcılarla Türkçe örnekli rehber ile standart teknik raporu karşılaştırmak için <a href="/deney">deney modunu aç</a>. Sunucu üzerinden açılmalıdır.</p>
   </section>
 
-  <footer>
-    <span>ErişimKolay <span class="brand-version">v0.9</span> — Öğrenci araştırma projesi</span>
-    <span>Otomatik kontroller insan değerlendirmesinin yerini tutmaz.</span>
+  <footer class="site-footer">
+    <div class="altbilgi-ust">
+      <div class="altbilgi-marka">
+        <p class="altbilgi-ad">ErişimKolay <span class="brand-version">v0.9</span></p>
+        <p>Türkçe web erişilebilirliği kontrol aracı. Öğrenci araştırma projesi.</p>
+      </div>
+      <div>
+        <p class="altbilgi-baslik">Dayandığı standartlar</p>
+        <ul>
+          <li>WCAG 2.2 (A ve AA başarı ölçütleri)</li>
+          <li>Aile ve Sosyal Hizmetler Bakanlığı A seviyesi kontrol listesi</li>
+        </ul>
+      </div>
+      <div>
+        <p class="altbilgi-baslik">Altyapı</p>
+        <ul>
+          <li>Kontrol motoru: axe-core 4.10.3 (MPL 2.0)</li>
+          <li>Yazı tipleri: Atkinson Hyperlegible Next, IBM Plex Mono (SIL OFL 1.1)</li>
+        </ul>
+      </div>
+    </div>
+    <p class="altbilgi-not">Otomatik kontroller insan değerlendirmesinin yerini tutmaz.</p>
   </footer>
 </main>
 

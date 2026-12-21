@@ -713,7 +713,7 @@ button:not(.card):hover:not(:disabled),
   color: var(--brand);
 }
 
-button:not(.card):active:not(:disabled) {
+button:not(.card):not(.primary):active:not(:disabled) {
   background: var(--surface-subtle);
 }
 
@@ -1813,6 +1813,13 @@ html.js-hareket [data-belir]:not(.gorundu) {
   transform: translateY(12px);
 }
 
+/* Klavye odağı henüz belirmemiş bir bölüme girerse bölüm beklemeden görünür (odak hiç görünmez olmasın) */
+html.js-hareket [data-belir]:focus-within {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
 /* Puan halkası 0'dan değerine dolar */
 @property --p {
   syntax: "<number>";
@@ -1880,6 +1887,11 @@ button.card {
 
   .arac:hover {
     transform: none;
+  }
+
+  /* Donmuş ilerleme çizgisi "yüzde 40 bitti" gibi okunmasın */
+  .loading::after {
+    display: none;
   }
 
   *,

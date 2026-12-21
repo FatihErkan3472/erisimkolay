@@ -269,3 +269,32 @@ test('320px: üç sayfada yatay taşma yok',async t=>{
   await page.context().close();
  }
 });
+
+test('klavye odağı belirmemiş bölümü hemen görünür yapar',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await sayfaAc(tam.adres+'/');
+ assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('kod-alani')).opacity),'0');
+ await page.focus('#bad');
+ assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('kod-alani')).opacity),'1');
+ await page.context().close();
+});
+
+test('birincil düğmeye klavyeyle basılıyken yazı okunur',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await sayfaAc(tam.adres+'/',1280,{reducedMotion:'reduce'});
+ await page.focus('#scan-button');await page.keyboard.down('Space');await page.waitForTimeout(300);
+ const [zemin,yazi]=await page.evaluate(()=>{const s=getComputedStyle(document.getElementById('scan-button'));return [s.backgroundColor,s.color];});
+ await page.keyboard.up('Space');
+ const L=c=>{const [r,g,b]=c.match(/\d+/g).slice(0,3).map(x=>{x/=255;return x<=0.03928?x/12.92:((x+0.055)/1.055)**2.4;});return 0.2126*r+0.7152*g+0.0722*b;};
+ const [a,b]=[L(zemin),L(yazi)].sort((x,y)=>y-x);
+ assert.ok((a+0.05)/(b+0.05)>=4.5,zemin+' / '+yazi);
+ await page.context().close();
+});
+
+test('hareketi azalt: tarama ilerleme çizgisi donmuş halde görünmez',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await sayfaAc(tam.adres+'/',1280,{reducedMotion:'reduce'});
+ await page.evaluate(()=>{document.getElementById('scan-status').className='loading';});
+ assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('scan-status'),'::after').display),'none');
+ await page.context().close();
+});

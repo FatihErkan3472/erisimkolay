@@ -142,3 +142,61 @@ Object.assign(bakanlikMap,{
  'meta-refresh':[[13,[74]]],
  'form-field-multiple-labels':[[29,[116]]]
 });
+
+// Sürüm 0.9: axe-core'un diğer WCAG A kuralları, üç WCAG AA kuralı ve iki iyi uygulama kuralı.
+// Deney modu kendi sabit 36 kuralını kullanmaya devam eder (scanner.cjs: DENEY_KURALLARI).
+Object.assign(explanations,{
+ 'area-alt':['Görsel haritadaki tıklanabilir alanın metni eksik','Tıklanabilir bölgelere ayrılmış bir görselde (usemap) alt metni olmayan area bağlantısının nereye gittiği ekran okuyucuya söylenmez.','Her area öğesine hedefini anlatan bir alt metni ekle.','<img src="harita.png" usemap="#iller" alt="Türkiye haritası">\n<map name="iller">\n  <area shape="rect" coords="0,0,80,60" href="/ankara">\n</map>','<img src="harita.png" usemap="#iller" alt="Türkiye haritası">\n<map name="iller">\n  <area shape="rect" coords="0,0,80,60" href="/ankara" alt="Ankara">\n</map>','WCAG 2.4.4 Bağlantı Amacı (A), 4.1.2 (A)'],
+ 'aria-allowed-attr':['Bu role izin verilmeyen ARIA özelliği','Öğenin rolüyle uyumsuz bir ARIA özelliği (ör. bağlantıda aria-checked) yardımcı teknolojilerce yok sayılır ya da çelişkili bilgi verir.','Yalnızca öğenin rolünün desteklediği ARIA özelliklerini kullan; gerekiyorsa uygun öğeyi veya rolü seç.','<a href="/bildirim" aria-checked="true">Bildirimler</a>','<button type="button" role="switch" aria-checked="true">Bildirimler</button>','WCAG 4.1.2 Ad, Rol, Değer (A)'],
+ 'aria-command-name':['ARIA düğmesinin veya bağlantısının adı eksik','role="button", role="link" ya da role="menuitem" verilen öğe adsızsa ekran okuyucu yalnızca "düğme" der; ne yaptığı anlaşılmaz.','Öğeye görünür metin, aria-label veya aria-labelledby ekle. Mümkünse gerçek button veya a öğesini kullan.','<div role="button" tabindex="0"><span class="ikon-sil"></span></div>','<button type="button" aria-label="Sil"><span class="ikon-sil" aria-hidden="true"></span></button>','WCAG 4.1.2 Ad, Rol, Değer (A)'],
+ 'aria-hidden-body':['Sayfanın tamamı ekran okuyucudan gizlenmiş','body öğesinde aria-hidden="true" varsa ekran okuyucu sayfada hiçbir şey okuyamaz.','body öğesinden aria-hidden niteliğini kaldır. Açılır pencere açıkken yalnızca arka plandaki bölümleri gizle (ör. inert ile).','<body aria-hidden="true">','<body>','WCAG 1.3.1 Bilgi ve İlişkiler (A), 4.1.2 (A)'],
+ 'aria-meter-name':['Ölçer bileşeninin adı eksik','role="meter" olan öğenin neyi ölçtüğü söylenmezse "yüzde 70" gibi bir değer anlamsız kalır.','aria-label veya aria-labelledby ile ölçerin ne gösterdiğini yaz.','<div role="meter" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"></div>','<div role="meter" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100" aria-label="Depolama alanı kullanımı"></div>','WCAG 1.1.1 Metin Dışı İçerik (A)'],
+ 'aria-progressbar-name':['İlerleme çubuğunun adı eksik','Kullanıcı ilerleme çubuğunun hangi işleme ait olduğunu bilemez.','aria-label veya aria-labelledby ile işlemin adını yaz.','<div role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100"></div>','<div role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" aria-label="Dosya yükleniyor"></div>','WCAG 1.1.1 Metin Dışı İçerik (A)'],
+ 'aria-prohibited-attr':['Bu öğede kullanılamayan ARIA özelliği','Rolü olmayan bir span veya div için aria-label çoğu ekran okuyucuda okunmaz; verilmek istenen bilgi kaybolur.','Ad vermek istediğin öğeye uygun bir rol ver ya da bilgiyi görünür metin olarak yaz.','<span aria-label="Yeni ürün">●</span>','<span role="img" aria-label="Yeni ürün">●</span>','WCAG 4.1.2 Ad, Rol, Değer (A)'],
+ 'aria-required-children':['ARIA rolünün gerekli alt öğeleri eksik','role="tablist" içinde role="tab", role="list" içinde role="listitem" yoksa yapı ekran okuyucuya aktarılmaz.','Rolün gerektirdiği alt rolleri ekle ya da yerleşik HTML öğelerini (ul ve li gibi) kullan.','<div role="tablist">\n  <button>Açıklama</button>\n</div>','<div role="tablist">\n  <button role="tab" aria-selected="true">Açıklama</button>\n</div>','WCAG 1.3.1 Bilgi ve İlişkiler (A)'],
+ 'aria-required-parent':['ARIA rolü gereken üst öğenin içinde değil','role="tab" veya role="listitem" gibi roller doğru üst öğenin içinde değilse ekran okuyucu grubu tanımaz.','Öğeyi gerekli rolü taşıyan bir üst öğenin içine al.','<button role="tab">Yorumlar</button>','<div role="tablist">\n  <button role="tab" aria-selected="false">Yorumlar</button>\n</div>','WCAG 1.3.1 Bilgi ve İlişkiler (A)'],
+ 'aria-tooltip-name':['İpucu (tooltip) metni boş','role="tooltip" olan öğe adsızsa kullanıcıya hiçbir açıklama okunmaz.','İpucunun içine görünür metin yaz veya aria-label ekle.','<div role="tooltip" id="ipucu"></div>','<div role="tooltip" id="ipucu">Şifre en az 8 karakter olmalı</div>','WCAG 4.1.2 Ad, Rol, Değer (A)'],
+ 'aria-valid-attr':['Geçersiz ARIA özelliği adı','Yanlış yazılmış bir özellik (ör. aria-labeledby) yok sayılır; öğe adsız veya bilgisiz kalır.','Özellik adını ARIA belirtimindeki gibi yaz.','<input aria-labeledby="ara-baslik">','<input aria-labelledby="ara-baslik">','WCAG 4.1.2 Ad, Rol, Değer (A)'],
+ 'definition-list':['Tanım listesinin yapısı hatalı','dl içinde dt ve dd dışında öğe varsa ekran okuyucu terimi açıklamasıyla eşleştiremez.','dl öğesinin doğrudan içinde yalnızca dt, dd veya bunları saran div bulunsun.','<dl>\n  <p>Kargo</p>\n  <dd>2 iş günü</dd>\n</dl>','<dl>\n  <dt>Kargo</dt>\n  <dd>2 iş günü</dd>\n</dl>','WCAG 1.3.1 Bilgi ve İlişkiler (A)'],
+ 'dlitem':['Terim veya açıklama bir tanım listesinin içinde değil','dl dışında duran dt ve dd öğeleri liste olarak tanınmaz.','dt ve dd öğelerini bir dl içine al.','<dt>İade süresi</dt>\n<dd>14 gün</dd>','<dl>\n  <dt>İade süresi</dt>\n  <dd>14 gün</dd>\n</dl>','WCAG 1.3.1 Bilgi ve İlişkiler (A)'],
+ 'duplicate-id-aria':['Etiketleme için kullanılan id birden fazla öğede var','label for ve aria-labelledby gibi bağlantılar aynı id değerini taşıyan ilk öğeye gider; diğer alan yanlış etiketlenir.','Her id değerini sayfada yalnızca bir kez kullan.','<label for="ad">Ad</label><input id="ad">\n<label for="ad">Soyad</label><input id="ad">','<label for="ad">Ad</label><input id="ad">\n<label for="soyad">Soyad</label><input id="soyad">','WCAG 4.1.2 Ad, Rol, Değer (A)'],
+ 'frame-title-unique':['Birden fazla iç çerçeve aynı başlığı taşıyor','Ekran okuyucu kullanıcısı aynı adlı çerçeveleri birbirinden ayırt edemez.','Her iframe için içeriğini anlatan farklı bir title yaz.','<iframe src="video1.html" title="Video"></iframe>\n<iframe src="video2.html" title="Video"></iframe>','<iframe src="video1.html" title="Kurulum videosu"></iframe>\n<iframe src="video2.html" title="Kullanım videosu"></iframe>','WCAG 4.1.2 Ad, Rol, Değer (A)'],
+ 'input-button-name':['Giriş düğmesinin metni eksik','value değeri olmayan input type="button" düğmesinin ne yaptığı ekran okuyucuya söylenmez.','value niteliğine düğmenin ne yaptığını yaz.','<input type="button">','<input type="button" value="Sepeti güncelle">','WCAG 4.1.2 Ad, Rol, Değer (A)'],
+ 'no-autoplay-audio':['Ses kendiliğinden çalıyor','Kendiliğinden başlayan ses ekran okuyucunun sesini bastırır; kullanıcı sayfayı dinleyemez.','autoplay niteliğini kaldır. Gerekiyorsa sesi 3 saniyeden kısa tut ya da görünür bir durdurma veya sesi kapatma denetimi sun.','<audio src="reklam.mp3" autoplay></audio>','<audio src="reklam.mp3" controls></audio>','WCAG 1.4.2 Ses Kontrolü (A)'],
+ 'summary-name':['Açılır bölümün başlığı (summary) boş','details ve summary ile yapılan açılır bölümde summary boşsa kullanıcı neyi açacağını bilemez.','summary içine bölümün konusunu yaz.','<details>\n  <summary></summary>\n  İade koşulları…\n</details>','<details>\n  <summary>İade koşulları</summary>\n  İade koşulları…\n</details>','WCAG 4.1.2 Ad, Rol, Değer (A)'],
+ 'video-caption':['Videoda altyazı yok','İşitme engelli kullanıcılar konuşmaları ve önemli sesleri takip edemez.','video öğesine kind="captions" olan bir track ekle; altyazının doğruluğunu elle kontrol et.','<video src="tanitim.mp4" controls></video>','<video src="tanitim.mp4" controls>\n  <track kind="captions" src="tanitim.tr.vtt" srclang="tr" label="Türkçe">\n</video>','WCAG 1.2.2 Altyazılar (A)'],
+ 'autocomplete-valid':['autocomplete değeri geçersiz','Tarayıcı ve yardımcı teknolojiler alanın amacını (ad, e-posta, telefon) anlayamaz; otomatik doldurma çalışmaz ve yazma yükü artar.','autocomplete için standart değerleri kullan: name, email, tel, street-address, postal-code gibi.','<input type="email" autocomplete="eposta">','<input type="email" autocomplete="email">','WCAG 1.3.5 Girdi Amacının Belirlenmesi (AA)'],
+ 'valid-lang':['Bölüm dili için geçersiz dil kodu','Başka dildeki bir alıntının lang değeri geçersizse ekran okuyucu doğru telaffuza geçemez.','lang niteliğinde en, de, fr gibi geçerli dil kodları kullan.','<p lang="ingilizce">Accessibility matters.</p>','<p lang="en">Accessibility matters.</p>','WCAG 3.1.2 Bölümlerin Dili (AA)'],
+ 'target-size':['Tıklama veya dokunma hedefi çok küçük','Küçük ve birbirine yakın düğmelere el titremesi olan ya da telefon kullanan kişiler isabetle dokunamaz.','Tıklanabilir öğeleri en az 24×24 piksel yap veya aralarında yeterli boşluk bırak.','<button style="width:16px;height:16px">×</button>','<button style="min-width:24px;min-height:24px" aria-label="Kapat">×</button>','WCAG 2.5.8 Hedef Boyutu (Asgari) (AA)'],
+ 'tabindex':['Sıfırdan büyük tabindex kullanılmış','tabindex="1" gibi değerler doğal odak sırasını bozar; klavye kullanıcısı sayfada beklenmedik yerlere atlar.','tabindex için yalnızca 0 veya -1 kullan; odak sırasını HTML kaynak sırasıyla belirle.','<input tabindex="3">\n<button tabindex="1">Ara</button>','<input>\n<button>Ara</button>','İyi uygulama'],
+ 'skip-link':['"Ana içeriğe geç" bağlantısının hedefi yok','Atlama bağlantısı sayfada olmayan bir id gösterirse klavye kullanıcısı yine bütün menüyü geçmek zorunda kalır.','Bağlantının href değerindeki id sayfada bulunsun (ör. main id="ana").','<a href="#icerik">Ana içeriğe geç</a>\n<main id="ana">…</main>','<a href="#ana">Ana içeriğe geç</a>\n<main id="ana">…</main>','İyi uygulama']
+});
+Object.assign(ruleNames,{'area-alt':'Görsel harita alanı','aria-allowed-attr':'İzin verilen ARIA özelliği','aria-command-name':'ARIA komut adı','aria-hidden-body':'Gizlenmiş sayfa gövdesi','aria-meter-name':'Ölçer adı','aria-progressbar-name':'İlerleme çubuğu adı','aria-prohibited-attr':'Yasak ARIA özelliği','aria-required-children':'Gerekli ARIA alt öğeleri','aria-required-parent':'Gerekli ARIA üst öğesi','aria-tooltip-name':'İpucu metni','aria-valid-attr':'ARIA özellik adı','definition-list':'Tanım listesi yapısı','dlitem':'Tanım listesi öğesi','duplicate-id-aria':'Tekrarlanan etiket id','frame-title-unique':'Benzersiz çerçeve başlığı','input-button-name':'Giriş düğmesi metni','no-autoplay-audio':'Kendiliğinden çalan ses','summary-name':'Açılır bölüm başlığı','video-caption':'Video altyazısı','autocomplete-valid':'Otomatik doldurma değeri','valid-lang':'Bölüm dili','target-size':'Hedef boyutu','tabindex':'Odak sırası (tabindex)','skip-link':'Atlama bağlantısı hedefi'});
+Object.assign(bakanlikMap,{
+ 'area-alt':[[19,[]],[31,[]]],
+ 'aria-allowed-attr':[[31,[]]],
+ 'aria-command-name':[[31,[]]],
+ 'aria-hidden-body':[[5,[]],[31,[]]],
+ 'aria-meter-name':[[1,[]]],
+ 'aria-progressbar-name':[[1,[]]],
+ 'aria-prohibited-attr':[[31,[]]],
+ 'aria-required-children':[[5,[]]],
+ 'aria-required-parent':[[5,[]]],
+ 'aria-tooltip-name':[[31,[]]],
+ 'aria-valid-attr':[[31,[]]],
+ 'definition-list':[[5,[]]],
+ 'dlitem':[[5,[]]],
+ 'duplicate-id-aria':[[31,[]]],
+ 'frame-title-unique':[[31,[]]],
+ 'input-button-name':[[31,[]]],
+ 'no-autoplay-audio':[[9,[]]],
+ 'summary-name':[[31,[]]],
+ 'video-caption':[[3,[]]],
+ 'autocomplete-valid':[],
+ 'valid-lang':[],
+ 'target-size':[],
+ 'tabindex':[[18,[]]],
+ 'skip-link':[[16,[]]]
+});
+// Bakanlık kontrol listesinin yayımlandığı resmî sayfa.
+const bakanlikKaynak='https://www.aile.gov.tr/eyhgm/sayfalar/erisilebilirlik/';

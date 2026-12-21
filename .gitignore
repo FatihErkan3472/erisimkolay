@@ -1,0 +1,5 @@
+node_modules/
+deney-verileri/
+.agents/
+.playwright-mcp/
+*.log

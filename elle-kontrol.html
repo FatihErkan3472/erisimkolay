@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ErişimKolay — Elle kontrol listesi</title>
+<meta name="description" content="Bakanlık A seviyesi kontrol listesinin 31 başarı kriteri için elle kontrol listesi: klavye, ekran okuyucu ve yakınlaştırma testleri, not alma, yazdırma ve dışa aktarma.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ErişimKolay">
+<meta property="og:title" content="ErişimKolay — Elle kontrol listesi">
+<meta property="og:url" content="https://fatiherkan3472.github.io/erisimkolay/elle-kontrol.html">
+<meta property="og:image" content="https://fatiherkan3472.github.io/erisimkolay/og-gorsel.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<a class="skip-link" href="#ana-icerik">Ana içeriğe geç</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+      </span>
+      <span>ErişimKolay</span>
+      <span class="brand-version">v0.9</span>
+    </a>
+    <nav class="topnav" aria-label="Ana menü">
+      <a href="index.html">Tarama</a>
+      <a href="index.html#kod-alani">Kodunu dene</a>
+      <a href="rehber.html">Kural rehberi</a>
+      <a href="elle-kontrol.html" aria-current="page">Elle kontrol</a>
+      <a href="/deney" class="sunucu">Deney modu</a>
+    </nav>
+  </div>
+</header>
+
+<section class="intro-band" aria-labelledby="ek-title">
+  <div class="intro-inner">
+    <div class="intro-copy">
+      <h1 id="ek-title">Otomatik kontrolün göremediğini sen kontrol et.</h1>
+      <p>Otomatik araçlar erişilebilirlik sorunlarının ancak bir kısmını bulabilir. Bakanlık A seviyesi kontrol listesinin 31 başarı kriterini klavye, ekran okuyucu ve gözünle tek tek değerlendir; notlarını al, raporunu yazdır.</p>
+    </div>
+    <dl class="spec-ledger" aria-label="Değerlendirme özeti">
+      <div class="spec-item"><dt>Değerlendirilen</dt><dd id="sayi-bakilan">0 / 31</dd></div>
+      <div class="spec-item"><dt>Uygun</dt><dd id="sayi-uygun">0</dd></div>
+      <div class="spec-item"><dt>Uygun değil</dt><dd id="sayi-degil">0</dd></div>
+      <div class="spec-item"><dt>Uygulanamaz</dt><dd id="sayi-yok">0</dd></div>
+    </dl>
+  </div>
+</section>
+
+<main id="ana-icerik">
+  <section class="panel" aria-labelledby="degerlendirme-title">
+    <h2 id="degerlendirme-title">Değerlendirme</h2>
+    <label for="sayfa">Değerlendirilen sayfa veya site</label>
+    <input id="sayfa" type="text" autocomplete="url" spellcheck="false" placeholder="örnek: https://example.com/iletisim">
+    <p class="muted">Seçimlerin ve notların yalnızca bu tarayıcıda saklanır; hiçbir yere gönderilmez.</p>
+    <p class="muted" id="oto-bilgi"></p>
+    <div class="toolbar">
+      <div>
+        <label for="suz">Göster</label>
+        <select id="suz">
+          <option value="">Tüm kriterler</option>
+          <option value="bos">Henüz değerlendirilmeyenler</option>
+          <option value="uygun-degil">Uygun olmayanlar</option>
+          <option value="oto-sorun">Otomatik taramada sorun bulunanlar</option>
+        </select>
+      </div>
+    </div>
+    <div class="ek-araclar" style="margin-top:16px">
+      <button type="button" id="yazdir" class="quiet">Yazdır / PDF</button>
+      <button type="button" id="json" class="quiet">JSON indir</button>
+      <button type="button" id="csv" class="quiet">CSV indir (Excel)</button>
+      <button type="button" id="temizle" class="danger">Değerlendirmeyi temizle</button>
+    </div>
+    <p id="durum" role="status" class="muted"></p>
+
+    <details>
+      <summary>Nasıl test edilir? Başlamadan önce oku</summary>
+      <ul>
+        <li><strong>Klavye:</strong> Fareyi bırak. Tab ve Shift+Tab ile ilerle, Enter ve Boşluk ile düğmeleri, ok tuşlarıyla menü ve seçenekleri kullan, Esc ile pencereleri kapat. Odağın her an görünür olduğuna ve mantıklı bir sırada ilerlediğine bak (BK 10, 11, 18).</li>
+        <li><strong>Ekran okuyucu:</strong> Windows'ta ücretsiz NVDA, macOS ve iPhone'da VoiceOver, Android'de TalkBack kullan. Başlıklar arasında gez, form alanlarına gir, düğmelerin ve bağlantıların ne okunduğunu dinle (BK 1, 5, 19, 22, 31).</li>
+        <li><strong>Yakınlaştırma:</strong> Tarayıcıyı %200 büyüt. İçerik kaybolmuyor, üst üste binmiyor mu? Telefonda sayfayı iki parmakla büyütebiliyor musun?</li>
+        <li><strong>Renk ve görsel:</strong> Bilgi yalnızca renkle mi veriliyor (BK 7, 8)? Yanıp sönen veya kendiliğinden hareket eden içerik var mı (BK 14, 15)?</li>
+        <li><strong>Medya:</strong> Videolarda altyazı, ses kayıtlarında metin dökümü var mı (BK 2, 3, 4)? Kendiliğinden ses çalıyor mu (BK 9)?</li>
+        <li><strong>Formlar:</strong> Formu bilerek yanlış doldur. Hata metinle ve ilgili alanla birlikte bildiriliyor mu (BK 28, 29, 30)?</li>
+      </ul>
+      <p>“Uygulanamaz”ı yalnızca sayfada o türden içerik hiç yoksa seç (ör. sayfada video yoksa BK 3).</p>
+    </details>
+  </section>
+
+  <div id="liste" aria-label="Başarı kriterleri"></div>
+
+  <footer>
+    <span>ErişimKolay <span class="brand-version">v0.9</span> — Öğrenci araştırma projesi</span>
+    <span>Bu liste resmî uygunluk tespiti veya Erişilebilirlik Logosu başvurusu yerine geçmez. <a id="kaynak" href="#">Resmî liste</a></span>
+  </footer>
+</main>
+
+<script src="kurallar.js"></script>
+<script src="ortak.js"></script>
+<script>if(!['erisimkolay.localhost','127.0.0.1','localhost'].includes(location.hostname))document.body.classList.add('web-surum');</script>
+<script>
+const DEPO='erisimkolay-elle-v1';
+const secenekler=[['uygun','Uygun'],['uygun-degil','Uygun değil'],['uygulanamaz','Uygulanamaz']];
+const otoEtiket={sorun:['Otomatik: sorun bulundu','st-fail'],incele:['Otomatik: elle incele','st-review'],gecti:['Otomatik: sorun yok, doğrula','st-pass'],yok:['Otomatik: ilgili öğe yok','st-na'],elle:['Yalnızca elle kontrol edilebilir','st-na']};
+const $=id=>document.getElementById(id);
+document.getElementById('kaynak').href=bakanlikKaynak;
+
+function yukle(){try{const v=JSON.parse(localStorage.getItem(DEPO));if(v&&typeof v==='object'&&v.kriterler)return v;}catch{}return {sayfa:'',kriterler:{}};}
+let veri=yukle();
+function kaydet(){veri.guncellendi=new Date().toISOString();try{localStorage.setItem(DEPO,JSON.stringify(veri));}catch{$('durum').textContent='Kaydedilemedi: tarayıcı depolaması dolu veya kapalı.';}}
+// Ana sayfada yapılan son taramanın özeti (varsa) otomatik sonuç olarak gösterilir.
+let sonRapor=null;try{const r=JSON.parse(localStorage.getItem('erisimkolay-son-rapor'));if(r&&Array.isArray(r.rules))sonRapor=r;}catch{}
+const otomatik=sonRapor?Object.fromEntries(bakanlikDurum(sonRapor).map(r=>[r.bk,r.durum])):{};
+$('oto-bilgi').textContent=sonRapor?`Otomatik sonuçlar son taramadan alındı: ${sonRapor.url}${sonRapor.variant?' ('+sonRapor.variant+')':''}, ${new Date(sonRapor.time).toLocaleString('tr-TR')}. Başka bir sayfayı değerlendiriyorsan bu sonuçları dikkate alma.`:'Otomatik sonuçları da görmek için önce ana sayfada bir tarama yap.';
+
+const ilgiliKural=bk=>Object.keys(bakanlikMap).some(id=>bakanlikMap[id].some(([b])=>b===bk));
+function ciz(){
+ const liste=$('liste');liste.replaceChildren();
+ const suz=$('suz').value;
+ let gosterilen=0;
+ bakanlikBK.forEach(([bk,ad,wcag,not])=>{
+  const kayit=veri.kriterler[bk]||{};
+  if(suz==='bos'&&kayit.durum)return;
+  if(suz==='uygun-degil'&&kayit.durum!=='uygun-degil')return;
+  if(suz==='oto-sorun'&&otomatik[bk]!=='sorun')return;
+  gosterilen++;
+  const fs=document.createElement('fieldset');fs.className='ek-kriter';fs.dataset.durum=kayit.durum||'';
+  addText(fs,'legend',`BK ${bk}. ${ad} (WCAG ${wcag})`);
+  addText(fs,'p',not);
+  if(otomatik[bk]){const [metin,sinif]=otoEtiket[otomatik[bk]];addText(fs,'span',metin,'badge oto '+sinif);}
+  const sec=document.createElement('div');sec.className='secenekler';
+  secenekler.forEach(([deger,etiket])=>{
+   const l=document.createElement('label');const r=document.createElement('input');r.type='radio';r.name='bk'+bk;r.value=deger;r.checked=kayit.durum===deger;
+   r.onchange=()=>{veri.kriterler[bk]={...veri.kriterler[bk],durum:deger};fs.dataset.durum=deger;kaydet();ozet();};
+   const sp=document.createElement('span');sp.textContent=etiket;l.append(r,sp);sec.append(l);
+  });
+  const sifirla=document.createElement('button');sifirla.type='button';sifirla.className='quiet';sifirla.textContent='Seçimi kaldır';
+  sifirla.onclick=()=>{veri.kriterler[bk]={...veri.kriterler[bk],durum:''};fs.dataset.durum='';sec.querySelectorAll('input').forEach(i=>i.checked=false);kaydet();ozet();};
+  sec.append(sifirla);fs.append(sec);
+  const nid='not-'+bk;const nl=addText(fs,'label','Not (isteğe bağlı)');nl.htmlFor=nid;
+  const ta=document.createElement('textarea');ta.id=nid;ta.value=kayit.not||'';
+  ta.oninput=()=>{veri.kriterler[bk]={...veri.kriterler[bk],not:ta.value};kaydet();};
+  fs.append(ta);
+  if(ilgiliKural(bk)){const p=addText(fs,'p','','muted');const a=addText(p,'a',`BK ${bk} ile ilgili otomatik kuralları rehberde gör`);a.href='rehber.html?ara='+encodeURIComponent(`BK ${bk} ${ad}`);}
+  liste.append(fs);
+ });
+ if(!gosterilen)addText(liste,'p','Bu süzgece uyan kriter yok.','muted panel');
+}
+function ozet(){
+ const d=Object.values(veri.kriterler).map(k=>k.durum).filter(Boolean);
+ $('sayi-bakilan').textContent=`${d.length} / ${bakanlikBK.length}`;
+ $('sayi-uygun').textContent=d.filter(x=>x==='uygun').length;
+ $('sayi-degil').textContent=d.filter(x=>x==='uygun-degil').length;
+ $('sayi-yok').textContent=d.filter(x=>x==='uygulanamaz').length;
+}
+$('sayfa').value=veri.sayfa||'';
+$('sayfa').oninput=()=>{veri.sayfa=$('sayfa').value;kaydet();};
+$('suz').onchange=ciz;
+const durumAdi=d=>(secenekler.find(([k])=>k===d)||[,'Değerlendirilmedi'])[1];
+function satirlar(){return bakanlikBK.map(([bk,ad,wcag])=>{const k=veri.kriterler[bk]||{};return {bk,kriter:ad,wcag,durum:durumAdi(k.durum),not:k.not||'',otomatik:otomatik[bk]?otoEtiket[otomatik[bk]][0]:''};});}
+function indir(ad,metin,tur){const url=URL.createObjectURL(new Blob([metin],{type:tur}));const a=document.createElement('a');a.href=url;a.download=ad;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('json').onclick=()=>indir('erisimkolay-elle-kontrol.json',JSON.stringify({liste:'Web Siteleri ve Mobil Uygulamaların Erişilebilirliği Kontrol Listesi - A Seviyesi',surum:bakanlikSurum,sayfa:veri.sayfa,tarih:new Date().toISOString(),otomatikKaynak:sonRapor?{url:sonRapor.url,time:sonRapor.time}:null,kriterler:satirlar()},null,2),'application/json');
+const hucre=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+$('csv').onclick=()=>{const b=['BK','Başarı kriteri','WCAG','Durum','Not','Otomatik sonuç'];indir('erisimkolay-elle-kontrol.csv','\ufeff'+[b.join(';'),...satirlar().map(r=>[r.bk,r.kriter,r.wcag,r.durum,r.not,r.otomatik].map(hucre).join(';'))].join('\r\n'),'text/csv');};
+$('yazdir').onclick=()=>{$('suz').value='';ciz();window.print();};
+$('temizle').onclick=()=>{if(confirm('Bu değerlendirmedeki tüm seçimler ve notlar silinsin mi?')){veri={sayfa:'',kriterler:{}};localStorage.removeItem(DEPO);$('sayfa').value='';ciz();ozet();$('durum').textContent='Değerlendirme temizlendi.';}};
+ciz();ozet();
+</script>
+</body>
+</html>

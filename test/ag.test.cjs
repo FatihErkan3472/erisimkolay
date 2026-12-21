@@ -1,0 +1,21 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {parseTarget,publicIPv4,publicIPv6}=require('../scanner.cjs');
+
+test('adres ayrıştırma',()=>{
+ assert.equal(parseTarget('youtube.com').href,'https://youtube.com/');
+ assert.equal(parseTarget(' https://example.com/a#b ').href,'https://example.com/a');
+ for(const kotu of ['ftp://example.com','http://user:pw@example.com','http://example.com:8080','localhost','http://x.localhost','http://yazici.local','']){
+  assert.throws(()=>parseTarget(kotu),kotu);
+ }
+});
+
+test('yalnızca genel IPv4 adresleri',()=>{
+ for(const a of ['8.8.8.8','93.184.216.34','1.1.1.1'])assert.ok(publicIPv4(a),a);
+ for(const a of ['127.0.0.1','10.1.2.3','192.168.1.1','172.16.0.1','169.254.169.254','100.64.0.1','0.0.0.0','224.0.0.1','198.51.100.7','::1'])assert.ok(!publicIPv4(a),a);
+});
+
+test('yalnızca genel IPv6 adresleri',()=>{
+ for(const a of ['2606:4700:4700::1111','2a00:1450:4001:80e::200e','2620:fe::fe'])assert.ok(publicIPv6(a),a);
+ for(const a of ['::1','::','fe80::1','fc00::1','fd12:3456::1','::ffff:127.0.0.1','::ffff:10.0.0.1','64:ff9b::a00:1','2001:db8::1','2002:c0a8:101::1','2001:0:4136:e378::1','ff02::1','3fff::1','10.0.0.1'])assert.ok(!publicIPv6(a),a);
+});

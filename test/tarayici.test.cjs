@@ -1,0 +1,48 @@
+// Gerçek tarayıcıyla (Playwright: Chromium, Edge veya Chrome) çalışan testler. Tarayıcı yoksa atlanır.
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {scanHtml,scan,kapat,DENEY_KURALLARI}=require('../scanner.cjs');
+const {fixture,fixedFixture}=require('../ornekler.js');
+const {satirIsaretle,satirAyikla}=require('../ortak.js');
+
+let tarayiciVar=true;
+test.before(async()=>{try{await scanHtml('<!doctype html><html lang="tr"><title>t</title><main><h1>a</h1></main></html>');}catch(e){if(/Tarayıcı bulunamadı/.test(e.message))tarayiciVar=false;else throw e;}});
+test.after(kapat);
+
+test('hatalı deneme sayfası her yeni kuralı da tetikler',async t=>{
+ if(!tarayiciVar)return t.skip('tarayıcı yok');
+ const r=await scanHtml(fixture);
+ const ids=r.violations.map(v=>v.id);
+ for(const id of ['image-alt','button-name','label','autocomplete-valid','tabindex','input-button-name','definition-list','summary-name'])assert.ok(ids.includes(id),id+' bulunmadı: '+ids.join(','));
+});
+
+test('düzeltilmiş deneme sayfası tüm kurallardan geçer',async t=>{
+ if(!tarayiciVar)return t.skip('tarayıcı yok');
+ const r=await scanHtml(fixedFixture);
+ assert.deepEqual(r.violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).join(', ')),[]);
+});
+
+test('deney kümesi yalnızca 36 kuralı çalıştırır',async t=>{
+ if(!tarayiciVar)return t.skip('tarayıcı yok');
+ const r=await scanHtml(fixture,{kurallar:DENEY_KURALLARI});
+ assert.equal(r.rules.length,36);
+ assert.ok(!r.violations.some(v=>!DENEY_KURALLARI.includes(v.id)));
+});
+
+test('satır numaraları bulgulara taşınır',async t=>{
+ if(!tarayiciVar)return t.skip('tarayıcı yok');
+ const kaynak='<!doctype html>\n<html lang="tr">\n<head><title>Deneme</title></head>\n<body><main>\n<h1>Başlık</h1>\n<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">\n</main></body>\n</html>';
+ const r=await scanHtml(satirIsaretle(kaynak));
+ const img=r.violations.find(v=>v.id==='image-alt');
+ assert.ok(img);
+ const n=satirAyikla(img.nodes[0]);
+ assert.equal(n.satir,6);assert.doesNotMatch(n.html,/data-ek-satir/);
+});
+
+test('deneme taraması ekran görüntüsü üretir',async t=>{
+ if(!tarayiciVar)return t.skip('tarayıcı yok');
+ const r=await scan('',{demo:true});
+ const gorseller=r.violations.flatMap(v=>v.nodes).filter(n=>n.gorsel);
+ assert.ok(gorseller.length>0,'hiç ekran görüntüsü yok');
+ assert.match(gorseller[0].gorsel,/^data:image\/jpeg;base64,/);
+});

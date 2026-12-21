@@ -1,36 +1,93 @@
 <!doctype html>
 <html lang="tr">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ErişimKolay · Kural rehberi</title>
-<meta name="description" content="ErişimKolay kural rehberi: 36 web erişilebilirliği kuralının Türkçe açıklamaları, hatalı ve doğru kod örnekleri, WCAG maddeleri ve Bakanlık kontrol listesi karşılıkları.">
+<title>ErişimKolay — Kural rehberi</title>
+<meta name="description" content="ErişimKolay kural rehberi: 60 web erişilebilirliği kuralının Türkçe açıklamaları, hatalı ve doğru kod örnekleri, WCAG maddeleri ve Bakanlık kontrol listesi karşılıkları.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ErişimKolay">
-<meta property="og:title" content="ErişimKolay · Kural rehberi">
-<meta property="og:url" content="https://erisimkolay.com/rehber.html">
+<meta property="og:title" content="ErişimKolay — Kural rehberi">
+<meta property="og:url" content="https://fatiherkan3472.github.io/erisimkolay/rehber.html">
+<meta property="og:image" content="https://fatiherkan3472.github.io/erisimkolay/og-gorsel.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="stil.css">
-<header class="hero"><div class="topbar"><div class="brand"><span class="logo" aria-hidden="true">E</span>ErişimKolay <span class="tag">KURAL REHBERİ</span></div><nav class="topnav" aria-label="Ana menü"><a href="index.html">Tarama</a><a href="index.html#kod-alani">Kodunu dene</a><a href="rehber.html" aria-current="page">Kural rehberi</a><a href="/deney" class="sunucu">Deney modu</a></nav></div>
-<h1>Her kural, <span class="hl">tek sayfada.</span></h1><p>ErişimKolay'ın kontrol ettiği tüm kurallar: neden önemli, nasıl düzeltilir, hatalı ve doğru kod örneği, WCAG maddesi ve Bakanlık kontrol listesindeki karşılığı.</p></header>
-<main>
-<section class="panel" aria-labelledby="ara-baslik">
-<h2 id="ara-baslik">Kuralları keşfet</h2>
-<div class="stat-row" id="stats"></div>
-<div class="toolbar">
- <div style="flex:1 1 280px"><label for="ara">Ara</label><input id="ara" type="search" placeholder="Örneğin: görsel, form, ARIA, 1.1.1, BK 31" style="width:100%"></div>
- <div><label for="seviye">Seviye</label><select id="seviye"><option value="">Tümü</option><option value="A">WCAG A</option><option value="AA">WCAG AA</option><option value="iyi">İyi uygulama</option></select></div>
- <div><label for="ilke">WCAG ilkesi</label><select id="ilke"><option value="">Tümü</option></select></div>
-</div>
-<p id="sonuc" class="muted" role="status"></p>
+</head>
+<body>
+<a class="skip-link" href="#ana-icerik">Ana içeriğe geç</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+      </span>
+      <span>ErişimKolay</span>
+      <span class="brand-version">v0.9</span>
+    </a>
+    <nav class="topnav" aria-label="Ana menü">
+      <a href="index.html">Tarama</a>
+      <a href="index.html#kod-alani">Kodunu dene</a>
+      <a href="rehber.html" aria-current="page">Kural rehberi</a>
+      <a href="elle-kontrol.html">Elle kontrol</a>
+      <a href="/deney" class="sunucu">Deney modu</a>
+    </nav>
+  </div>
+</header>
+
+<section class="intro-band" aria-labelledby="guide-title">
+  <div class="intro-inner">
+    <div class="intro-copy">
+      <h1 id="guide-title">Her kural, tek sayfada.</h1>
+      <p>ErişimKolay'ın kontrol ettiği tüm kurallar: neden önemli olduğu, nasıl düzeltileceği, hatalı ve doğru kod örneği, WCAG maddesi ve Bakanlık kontrol listesindeki karşılığı.</p>
+    </div>
+    <dl class="spec-ledger" id="stats" aria-label="Rehber özeti"></dl>
+  </div>
 </section>
-<div id="liste"></div>
-<footer>erisimkolay.com · Öğrenci araştırma projesi · Otomatik kurallar erişilebilirliğin yalnızca bir kısmını kontrol eder; klavye ve ekran okuyucuyla elle deneme gerekir.</footer>
+
+<main id="ana-icerik">
+  <section class="panel" aria-labelledby="ara-baslik">
+    <h2 id="ara-baslik">Kuralları keşfet</h2>
+    <div class="toolbar">
+      <div>
+        <label for="ara">Ara</label>
+        <input id="ara" type="search" placeholder="Örneğin: görsel, form, ARIA, 1.1.1, BK 31">
+      </div>
+      <div>
+        <label for="seviye">Seviye</label>
+        <select id="seviye">
+          <option value="">Tümü</option>
+          <option value="A">WCAG A</option>
+          <option value="AA">WCAG AA</option>
+          <option value="iyi">İyi uygulama</option>
+        </select>
+      </div>
+      <div>
+        <label for="ilke">WCAG ilkesi</label>
+        <select id="ilke">
+          <option value="">Tümü</option>
+        </select>
+      </div>
+    </div>
+    <p id="sonuc" class="muted" role="status"></p>
+  </section>
+
+  <div id="liste"></div>
+
+  <footer>
+    <span>ErişimKolay <span class="brand-version">v0.9</span> — Öğrenci araştırma projesi</span>
+    <span>Otomatik kurallar erişilebilirliğin yalnızca bir kısmını kontrol eder; kalanı için <a href="elle-kontrol.html">elle kontrol listesini</a> kullan.</span>
+  </footer>
 </main>
+
 <script src="kurallar.js"></script>
+<script src="ortak.js"></script>
 <script>if(!['erisimkolay.localhost','127.0.0.1','localhost'].includes(location.hostname))document.body.classList.add('web-surum');</script>
 <script>
 const ilkeler={1:['Algılanabilir','Bilgi herkesin algılayabileceği biçimde sunulmalı: görsellere metin, tablolara yapı, yeterli kontrast.'],2:['Kullanılabilir','Arayüz klavyeyle ve zaman baskısı olmadan kullanılabilmeli; gezinme kolay olmalı.'],3:['Anlaşılabilir','İçerik ve formlar anlaşılır olmalı: sayfanın dili, açık etiketler ve talimatlar.'],4:['Sağlam','Kod, ekran okuyucu gibi yardımcı teknolojilerin doğru yorumlayacağı şekilde yazılmalı.'],0:['İyi uygulama','Doğrudan bir WCAG maddesi olmayan ama gezinmeyi kolaylaştıran öneriler.']};
-function addText(parent,tag,text,className){const n=document.createElement(tag);n.textContent=text;if(className)n.className=className;parent.append(n);return n;}
-function codeExample(parent,bad,good){const box=document.createElement('div');box.className='examples';const w=document.createElement('div');w.className='wrong';addText(w,'strong','✗ Hatalı');addText(w,'pre',bad);const r=document.createElement('div');r.className='right';addText(r,'strong','✓ Doğru');addText(r,'pre',good);box.append(w,r);parent.append(box);}
 const kurallar=Object.entries(explanations).map(([id,[title,why,fix,bad,good,wcag]])=>{
  const m=/WCAG (\d)\./.exec(wcag||'');const ilke=m?Number(m[1]):0;
  const seviye=!m?'iyi':/\(AA\)/.test(wcag)?'AA':'A';
@@ -40,7 +97,11 @@ const ara=document.getElementById('ara'),seviye=document.getElementById('seviye'
 Object.entries(ilkeler).forEach(([k,[ad]])=>{if(kurallar.some(r=>r.ilke==k)){const o=document.createElement('option');o.value=k;o.textContent=ad;ilke.append(o);}});
 const stats=document.getElementById('stats');
 const bkSet=new Set(Object.values(bakanlikMap).flat().map(([bk])=>bk));
-[[kurallar.length,'otomatik kural'],[kurallar.filter(r=>r.seviye==='A').length,'WCAG A kuralı'],[bkSet.size+' / 31','Bakanlık kriterine dokunuyor'],[kurallar.filter(r=>r.bad).length,'hatalı/doğru kod örneği']].forEach(([n,t])=>{const s=document.createElement('div');s.className='stat';addText(s,'strong',String(n));addText(s,'span',t);stats.append(s);});
+[['Otomatik kural',kurallar.length],['WCAG A kuralı',kurallar.filter(r=>r.seviye==='A').length],['Bakanlık kriteri',bkSet.size+' / 31'],['Kod örneği',kurallar.filter(r=>r.bad).length]].forEach(([t,n])=>{
+ const item=document.createElement('div');item.className='spec-item';
+ addText(item,'dt',t);addText(item,'dd',String(n));
+ stats.append(item);
+});
 const norm=s=>s.toLocaleLowerCase('tr');
 function ciz(){
  const q=norm(ara.value.trim());liste.replaceChildren();let toplam=0;
@@ -64,8 +125,11 @@ function ciz(){
  });
  sonuc.textContent=toplam?`${toplam} kural gösteriliyor.`:'Aramana uyan kural bulunamadı. Başka bir kelime dene.';
 }
+// rehber.html?ara=… bağlantısıyla gelen arama (ör. elle kontrol listesinden).
+const gelenArama=new URLSearchParams(location.search).get('ara');if(gelenArama)ara.value=gelenArama.slice(0,100);
 [ara,seviye,ilke].forEach(el=>el.addEventListener('input',ciz));
 ciz();
 if(location.hash){const el=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(el){el.scrollIntoView();el.setAttribute('tabindex','-1');el.focus({preventScroll:true});}}
 </script>
+</body>
 </html>

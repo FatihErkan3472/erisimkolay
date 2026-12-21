@@ -6,6 +6,10 @@ const net = require('node:net');
 const http = require('node:http');
 const https = require('node:https');
 const zlib = require('node:zlib');
+const {promisify} = require('node:util');
+const ac={gzip:promisify(zlib.gunzip),deflate:promisify(zlib.inflate),br:promisify(zlib.brotliDecompress)};
+// Bir taramada açılmış (sıkıştırması çözülmüş) toplam veri sınırı.
+const ACIK_SINIR=80_000_000;
 
 const playwright = require('playwright');
 // Kural listesi tek kaynaktan gelir: kurallar.js'teki her açıklamalı kural taranır.
@@ -64,17 +68,19 @@ async function download(value, budget, redirects=0) {
    const chunks=[];let size=0;
    res.on('data',chunk=>{size+=chunk.length;budget.bytes+=chunk.length;if(size>12_000_000||budget.bytes>60_000_000){res.destroy(Error('Sayfa boyut sınırını aştı.'));return;}chunks.push(chunk);});
    res.on('error',reject);
-   res.on('end',()=>{
+   res.on('end',async()=>{
     // Bazı sunucular "sıkıştırma istemiyorum" isteğini yok sayıp gzip/br gönderir; tarayıcıya açılmış halini veriyoruz.
+    // Açılmış boyut da taramanın ortak bütçesinden düşülür (sıkıştırma bombasına karşı).
     let body=Buffer.concat(chunks);
     const enc=String(res.headers['content-encoding']||'').trim().toLowerCase();
-    const sinir={maxOutputLength:30_000_000};
+    const kalan=ACIK_SINIR-budget.acik;
     try{
-     if(enc==='gzip'||enc==='x-gzip')body=zlib.gunzipSync(body,sinir);
-     else if(enc==='deflate')body=zlib.inflateSync(body,sinir);
-     else if(enc==='br')body=zlib.brotliDecompressSync(body,sinir);
+     const tur=enc==='x-gzip'?'gzip':enc;
+     if(ac[tur]){if(kalan<=0)throw Error();body=await ac[tur](body,{maxOutputLength:Math.min(30_000_000,kalan)});}
      else if(enc&&enc!=='identity'){reject(Error(`Desteklenmeyen sıkıştırma: ${enc}`));return;}
     }catch{reject(Error('Sıkıştırılmış yanıt açılamadı veya boyut sınırını aştı.'));return;}
+    budget.acik+=body.length;
+    if(budget.acik>ACIK_SINIR){reject(Error('Tarama boyut sınırına ulaştı.'));return;}
     resolve({status:res.statusCode,headers:res.headers,body,url:url.href});
    });
   });
@@ -82,14 +88,25 @@ async function download(value, budget, redirects=0) {
  });
 }
 // Playwright'ın kendi Chromium'u kuruluysa o, değilse bilgisayardaki Edge, o da yoksa Chrome kullanılır.
+// Taranan sayfalar güvenilmeyen içeriktir: Chromium sandbox'ı her zaman açıktır (Playwright varsayılanı kapalıdır),
+// WebRTC'nin vekil dışı UDP bağlantıları kapatılır. Sandbox başlatılamazsa sandbox'sız çalışmaya dönülmez.
+const TARAYICI_ARGS=['--force-webrtc-ip-handling-policy=disable_non_proxied_udp','--webrtc-ip-handling-policy=disable_non_proxied_udp'];
 async function tarayiciAc() {
  const secenekler=[];
  if(fs.existsSync(playwright.chromium.executablePath()))secenekler.push({});
  secenekler.push({channel:'msedge'},{channel:'chrome'});
+ let sonHata=null;
  for(const secenek of secenekler){
-  try{return await playwright.chromium.launch({headless:true,...secenek});}catch{}
+  try{return await playwright.chromium.launch({headless:true,chromiumSandbox:true,args:TARAYICI_ARGS,...secenek});}
+  catch(e){if(!/Executable doesn't exist|not found|is not found|distribution/i.test(e.message))sonHata=e;}
  }
+ if(sonHata)throw Error('Tarayıcı güvenli modda (sandbox) başlatılamadı. Linux\'ta root olmayan bir kullanıcıyla çalıştır. Ayrıntı: '+sonHata.message.split('\n')[0]);
  throw Error('Tarayıcı bulunamadı. Microsoft Edge veya Google Chrome kur ya da "npx playwright install chromium" komutunu çalıştır.');
+}
+// HTTP dışındaki kanalları (WebSocket, WebRTC) kapatır; HTTP istekleri context.route ile DNS'e sabitlenmiş Node isteklerinden geçer.
+async function kanallariKapat(context){
+ await context.routeWebSocket(/.*/,ws=>ws.close());
+ await context.addInitScript(()=>{for(const ad of ['RTCPeerConnection','webkitRTCPeerConnection','RTCDataChannel','WebTransport']){try{Object.defineProperty(window,ad,{value:undefined,configurable:false,writable:false});}catch{}}});
 }
 // Sorunlu öğelerin çevresiyle birlikte küçük ekran görüntüleri (öğe kırmızı çerçeveyle işaretlenir).
 async function ogeGoruntuleri(page,violations,deadline){
@@ -127,8 +144,9 @@ async function scan(value,{demo=false,fixed=false}={}) {
  if(target) await publicAddress(target.hostname);
  const browser=await tarayiciAc();
  const context=await browser.newContext({viewport:{width:1280,height:800},serviceWorkers:'block',offline:true,acceptDownloads:false,bypassCSP:true});
+ await kanallariKapat(context);
  const deadline=Date.now()+35000;
- const budget={deadline,requests:0,bytes:0};
+ const budget={deadline,requests:0,bytes:0,acik:0};
  let blocked=0,mainError='',mainResponse=null;
  const resourceIssues=[];
  const noted=new Set();
@@ -193,6 +211,7 @@ async function scanHtml(html,{kurallar=rules,url='Katılımcı kodu'}={}){
  if(Buffer.byteLength(html)>150_000)throw Error('HTML kodu 150 KB sınırını aşıyor.');
  const browser=await htmlBrowser();
  const context=await browser.newContext({offline:true,serviceWorkers:'block',acceptDownloads:false,viewport:{width:1280,height:800}});
+ await kanallariKapat(context);
  const timer=setTimeout(()=>context.close().catch(()=>{}),15000);
  const home='http://erisimkolay.invalid/';
  try{
@@ -210,4 +229,4 @@ async function scanHtml(html,{kurallar=rules,url='Katılımcı kodu'}={}){
  }finally{clearTimeout(timer);await context.close().catch(()=>{});}
 }
 async function kapat(){if(sharedBrowser){await sharedBrowser.close().catch(()=>{});sharedBrowser=null;}}
-module.exports={scan,scanHtml,parseTarget,publicIPv4,publicIPv6,publicAddress,rules,DENEY_KURALLARI,kapat};
+module.exports={scan,scanHtml,parseTarget,publicIPv4,publicIPv6,publicAddress,rules,DENEY_KURALLARI,kapat,tarayiciAc,kanallariKapat};

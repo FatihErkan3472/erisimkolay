@@ -46,3 +46,27 @@ test('deneme taraması ekran görüntüsü üretir',async t=>{
  assert.ok(gorseller.length>0,'hiç ekran görüntüsü yok');
  assert.match(gorseller[0].gorsel,/^data:image\/jpeg;base64,/);
 });
+
+test('taranan sayfa WebSocket ve WebRTC ile dışarı bağlanamaz',async t=>{
+ if(!tarayiciVar)return t.skip('tarayıcı yok');
+ const {tarayiciAc,kanallariKapat}=require('../scanner.cjs');
+ const net=require('node:net');
+ let baglanti=0;
+ const sunucu=net.createServer(s=>{baglanti++;s.destroy();});
+ await new Promise(r=>sunucu.listen(0,'127.0.0.1',r));
+ const port=sunucu.address().port;
+ const tarayici=await tarayiciAc();
+ try{
+  const context=await tarayici.newContext({offline:true});
+  await kanallariKapat(context);
+  const page=await context.newPage();
+  await page.setContent('<p>deneme</p>');
+  const sonuc=await page.evaluate(async port=>{
+   const ws=await new Promise(r=>{try{const w=new WebSocket('ws://127.0.0.1:'+port);w.onopen=()=>r('acildi');w.onclose=w.onerror=()=>r('kapali');setTimeout(()=>r('zaman'),3000);}catch{r('engellendi');}});
+   return {ws,rtc:typeof RTCPeerConnection};
+  },port);
+  assert.notEqual(sonuc.ws,'acildi');
+  assert.equal(sonuc.rtc,'undefined');
+  assert.equal(baglanti,0,'sayfa yerel sunucuya bağlandı');
+ }finally{await tarayici.close();sunucu.close();}
+});

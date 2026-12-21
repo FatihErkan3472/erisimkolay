@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ErişimKolay · Kural rehberi</title>
+<meta name="description" content="ErişimKolay kural rehberi: 36 web erişilebilirliği kuralının Türkçe açıklamaları, hatalı ve doğru kod örnekleri, WCAG maddeleri ve Bakanlık kontrol listesi karşılıkları.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ErişimKolay">
+<meta property="og:title" content="ErişimKolay · Kural rehberi">
+<meta property="og:url" content="https://erisimkolay.com/rehber.html">
+<link rel="stylesheet" href="stil.css">
+<header class="hero"><div class="topbar"><div class="brand"><span class="logo" aria-hidden="true">E</span>ErişimKolay <span class="tag">KURAL REHBERİ</span></div><nav class="topnav" aria-label="Ana menü"><a href="index.html">Tarama</a><a href="index.html#kod-alani">Kodunu dene</a><a href="rehber.html" aria-current="page">Kural rehberi</a><a href="/deney" class="sunucu">Deney modu</a></nav></div>
+<h1>Her kural, <span class="hl">tek sayfada.</span></h1><p>ErişimKolay'ın kontrol ettiği tüm kurallar: neden önemli, nasıl düzeltilir, hatalı ve doğru kod örneği, WCAG maddesi ve Bakanlık kontrol listesindeki karşılığı.</p></header>
+<main>
+<section class="panel" aria-labelledby="ara-baslik">
+<h2 id="ara-baslik">Kuralları keşfet</h2>
+<div class="stat-row" id="stats"></div>
+<div class="toolbar">
+ <div style="flex:1 1 280px"><label for="ara">Ara</label><input id="ara" type="search" placeholder="Örneğin: görsel, form, ARIA, 1.1.1, BK 31" style="width:100%"></div>
+ <div><label for="seviye">Seviye</label><select id="seviye"><option value="">Tümü</option><option value="A">WCAG A</option><option value="AA">WCAG AA</option><option value="iyi">İyi uygulama</option></select></div>
+ <div><label for="ilke">WCAG ilkesi</label><select id="ilke"><option value="">Tümü</option></select></div>
+</div>
+<p id="sonuc" class="muted" role="status"></p>
+</section>
+<div id="liste"></div>
+<footer>erisimkolay.com · Öğrenci araştırma projesi · Otomatik kurallar erişilebilirliğin yalnızca bir kısmını kontrol eder; klavye ve ekran okuyucuyla elle deneme gerekir.</footer>
+</main>
+<script src="kurallar.js"></script>
+<script>if(!['erisimkolay.localhost','127.0.0.1','localhost'].includes(location.hostname))document.body.classList.add('web-surum');</script>
+<script>
+const ilkeler={1:['Algılanabilir','Bilgi herkesin algılayabileceği biçimde sunulmalı: görsellere metin, tablolara yapı, yeterli kontrast.'],2:['Kullanılabilir','Arayüz klavyeyle ve zaman baskısı olmadan kullanılabilmeli; gezinme kolay olmalı.'],3:['Anlaşılabilir','İçerik ve formlar anlaşılır olmalı: sayfanın dili, açık etiketler ve talimatlar.'],4:['Sağlam','Kod, ekran okuyucu gibi yardımcı teknolojilerin doğru yorumlayacağı şekilde yazılmalı.'],0:['İyi uygulama','Doğrudan bir WCAG maddesi olmayan ama gezinmeyi kolaylaştıran öneriler.']};
+function addText(parent,tag,text,className){const n=document.createElement(tag);n.textContent=text;if(className)n.className=className;parent.append(n);return n;}
+function codeExample(parent,bad,good){const box=document.createElement('div');box.className='examples';const w=document.createElement('div');w.className='wrong';addText(w,'strong','✗ Hatalı');addText(w,'pre',bad);const r=document.createElement('div');r.className='right';addText(r,'strong','✓ Doğru');addText(r,'pre',good);box.append(w,r);parent.append(box);}
+const kurallar=Object.entries(explanations).map(([id,[title,why,fix,bad,good,wcag]])=>{
+ const m=/WCAG (\d)\./.exec(wcag||'');const ilke=m?Number(m[1]):0;
+ const seviye=!m?'iyi':/\(AA\)/.test(wcag)?'AA':'A';
+ return {id,title,why,fix,bad,good,wcag:wcag||'İyi uygulama',ilke,seviye,bk:bakanlikText(id),ad:ruleNames[id]||id};
+});
+const ara=document.getElementById('ara'),seviye=document.getElementById('seviye'),ilke=document.getElementById('ilke'),liste=document.getElementById('liste'),sonuc=document.getElementById('sonuc');
+Object.entries(ilkeler).forEach(([k,[ad]])=>{if(kurallar.some(r=>r.ilke==k)){const o=document.createElement('option');o.value=k;o.textContent=ad;ilke.append(o);}});
+const stats=document.getElementById('stats');
+const bkSet=new Set(Object.values(bakanlikMap).flat().map(([bk])=>bk));
+[[kurallar.length,'otomatik kural'],[kurallar.filter(r=>r.seviye==='A').length,'WCAG A kuralı'],[bkSet.size+' / 31','Bakanlık kriterine dokunuyor'],[kurallar.filter(r=>r.bad).length,'hatalı/doğru kod örneği']].forEach(([n,t])=>{const s=document.createElement('div');s.className='stat';addText(s,'strong',String(n));addText(s,'span',t);stats.append(s);});
+const norm=s=>s.toLocaleLowerCase('tr');
+function ciz(){
+ const q=norm(ara.value.trim());liste.replaceChildren();let toplam=0;
+ ['1','2','3','4','0'].map(k=>[k,ilkeler[k]]).forEach(([k,[ad,aciklama]])=>{
+  const grup=kurallar.filter(r=>r.ilke==k&&(!seviye.value||r.seviye===seviye.value)&&(!ilke.value||ilke.value===k)&&(!q||norm([r.id,r.title,r.ad,r.why,r.fix,r.wcag,r.bk].join(' ')).includes(q)));
+  if(!grup.length)return;toplam+=grup.length;
+  const sec=document.createElement('section');sec.className='rule-group';sec.setAttribute('aria-labelledby','g'+k);
+  const h=addText(sec,'h2',ad);h.id='g'+k;addText(h,'span',`${grup.length} kural`,'count');
+  addText(sec,'p',aciklama,'muted');
+  grup.forEach(r=>{
+   const a=document.createElement('article');a.className='finding rule';a.id=r.id;
+   addText(a,'h3',r.title);
+   const b=document.createElement('p');b.className='badges';addText(b,'span',r.ad,'badge');addText(b,'span',r.seviye==='iyi'?'İyi uygulama':'WCAG '+r.seviye,'badge '+(r.seviye==='A'?'minor':r.seviye==='AA'?'moderate':''));addText(b,'span',r.id,'badge rid');a.append(b);
+   if(r.seviye!=='iyi')addText(a,'p',r.wcag,'wcag');if(r.bk)addText(a,'p',r.bk,'wcag');
+   const p1=addText(a,'p','');addText(p1,'span','Neden önemli? ','lbl');p1.append(r.why);
+   const p2=addText(a,'p','');addText(p2,'span','Nasıl düzeltilir? ','lbl');p2.append(r.fix);
+   if(r.bad&&r.good)codeExample(a,r.bad,r.good);
+   sec.append(a);
+  });
+  liste.append(sec);
+ });
+ sonuc.textContent=toplam?`${toplam} kural gösteriliyor.`:'Aramana uyan kural bulunamadı. Başka bir kelime dene.';
+}
+[ara,seviye,ilke].forEach(el=>el.addEventListener('input',ciz));
+ciz();
+if(location.hash){const el=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(el){el.scrollIntoView();el.setAttribute('tabindex','-1');el.focus({preventScroll:true});}}
+</script>
+</html>

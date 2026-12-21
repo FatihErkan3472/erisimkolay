@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ErişimKolay · Türkçe erişilebilirlik kontrolü</title>
+<meta name="description" content="Türkçe web erişilebilirliği kontrol aracı. Web sayfalarını ve HTML kodunu 36 kuralla tarar; her sorunu Türkçe açıklama, hatalı ve doğru kod örneği, WCAG ve Bakanlık kontrol listesi maddesiyle gösterir.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ErişimKolay">
+<meta property="og:title" content="ErişimKolay · Türkçe erişilebilirlik kontrolü">
+<meta property="og:description" content="Web sayfalarındaki erişilebilirlik sorunlarını bul, Türkçe açıklama ve kod örnekleriyle düzelt.">
+<meta property="og:url" content="https://erisimkolay.com/">
+<link rel="stylesheet" href="stil.css">
+<header class="hero"><div class="topbar"><div class="brand"><span class="logo" aria-hidden="true">E</span>ErişimKolay <span class="tag">SÜRÜM 0.8</span></div><nav class="topnav" aria-label="Ana menü"><a href="#scan-section" aria-current="page">Tarama</a><a href="#kod-alani">Kodunu dene</a><a href="rehber.html">Kural rehberi</a><a href="/deney" class="sunucu">Deney modu</a></nav></div><h1>Hataları gör. <span class="hl">Nedenini anla.</span></h1><p>Web sayfalarındaki erişilebilirlik sorunlarını gerçek tarayıcıda bulur, her birini anlaşılır Türkçe açıklama ve kod örneğiyle anlatır.</p>
+<ul class="chips"><li><strong class="rule-count">36</strong> otomatik kural</li><li>Bakanlık A listesi · <strong>31</strong> başarı kriteri</li><li>Hatalı / doğru kod örnekleri</li><li>Önce / sonra karşılaştırma</li></ul></header>
+<main>
+<section class="panel" id="scan-section" aria-labelledby="scan-title">
+<div id="report-head"><h1 style="font-size:26px">ErişimKolay erişilebilirlik ön kontrol raporu</h1><p id="report-meta"></p><p class="muted">Bu rapor otomatik ve sınırlı sayıda kurala dayanır. Tam erişilebilirlik veya WCAG uygunluk belgesi değildir; insan değerlendirmesiyle birlikte kullanılmalıdır.</p></div>
+<h2 id="scan-title">Bir web sayfasını kontrol et</h2>
+<p class="sunucu">Giriş gerektirmeyen, kontrol etmeye yetkili olduğun bir sayfanın adresini yaz. Sadece bu sayfa incelenir; sitenin tamamı taranmaz.</p>
+<p class="web-only">İçine bilerek erişilebilirlik hataları konmuş bir deneme sayfasını ve onun düzeltilmiş halini tarayarak aracın nasıl çalıştığını gör. Başka sitelerin adresini taramak bilgisayara kurulan tam sürümde mümkündür.</p>
+<form id="scan-form"><label for="site-url" class="sunucu">Web sayfası adresi</label><div class="url-row sunucu"><input id="site-url" type="url" required placeholder="https://example.com"><button class="primary" id="scan-button" type="submit">Sayfayı tara</button></div><div class="btn-row"><button type="button" id="scan-demo">Hatalı deneme sayfasını tara</button><button type="button" id="scan-demo-fixed">Düzeltilmiş deneme sayfasını tara</button><button type="button" id="print-report" disabled>Raporu yazdır / PDF kaydet</button><button type="button" id="download-report" disabled>JSON raporunu indir</button></div></form>
+<p id="scan-status" role="status">Site taraması için BASLAT.cmd dosyasını çalıştırıp http://erisimkolay.localhost adresini aç.</p><div id="scan-results"></div>
+<details><summary>Kapsam ve sınırlar</summary><p>Çalıştırılan <span class="rule-count">36</span> kontrol: <span id="rule-list"></span>.</p><p>Başlık sırası ve ana başlık kontrolleri WCAG maddesi değil, iyi uygulama önerisidir. Renk kontrastı dahil bazı durumlar elle inceleme gerektirebilir. İç çerçeveler taranmaz. Bot koruması, giriş ekranı ve yüklenemeyen kaynaklar sonucu etkileyebilir. Bu sürümde çerez/oturum bilgilerin kullanılmaz.</p></details>
+</section>
+<div class="features" aria-label="Neler yapabilir?">
+<div class="feature f1"><div class="ico" aria-hidden="true">🔎</div><h3>Gerçek tarayıcıda tarama</h3><p>Sayfa gerçek bir tarayıcıda açılır, <span class="rule-count">36</span> kural axe-core ile kontrol edilir.</p></div>
+<div class="feature f2"><div class="ico" aria-hidden="true">💬</div><h3>Türkçe açıklama</h3><p>Her sorun için neden önemli, nasıl düzeltilir ve hatalı/doğru kod örneği.</p></div>
+<div class="feature f3"><div class="ico" aria-hidden="true">📋</div><h3>Bakanlık listesi</h3><p>Bulgular A seviyesi kontrol listesinin 31 başarı kriterine eşlenir.</p></div>
+<div class="feature f4"><div class="ico" aria-hidden="true">🧪</div><h3>Rapor ve deney</h3><p>PDF/JSON rapor, önce/sonra karşılaştırma<span class="sunucu"> ve <a href="/deney">deney modu</a></span>.</p></div>
+</div>
+<div class="grid code-grid" id="kod-alani"><section class="panel"><h2>Kendi HTML kodunu kontrol et</h2><p>Yayında olmayan bir sayfanın kodunu yapıştır. Hatalı örnekle başla, düzelt ve tekrar kontrol et.</p><button id="bad" type="button">Hatalı örnek</button><button id="good" type="button">Düzeltilmiş örnek</button><p><label for="source">Kontrol edilecek HTML kodu</label><textarea id="source" spellcheck="false"></textarea></p><button class="primary" id="run" type="button">Kodu kontrol et</button><p class="muted" id="code-mode">Kod, bu bilgisayardaki yerel sunucuda internete kapalı bir tarayıcı sekmesinde <span class="rule-count">36</span> kuralla kontrol edilir. Koddaki betikler çalıştırılmaz ve hiçbir şey dışarı gönderilmez.</p></section>
+<section class="panel" aria-labelledby="result-title"><h2 id="result-title">Kod kontrolü sonuçları</h2><p id="status" role="status">Henüz kontrol yapılmadı.</p><div id="results"></div></section></div>
+<section class="panel after-panel sunucu"><h2>Sunucusuz yedek kontrol</h2><p>Sayfa dosyaya çift tıklanarak açılırsa (sunucu yokken) kod kontrolü tarayıcının kendi içinde 4 temel kuralla çalışır. Tam kontrol için BASLAT.cmd kullan.</p><details><summary>Yedek kontrol neleri kontrol ediyor?</summary><ul><li>Sayfanın dil bilgisinin bulunması.</li><li>Boş olmayan bir sayfa başlığının bulunması.</li><li>Görsellerde alt niteliğinin bulunması. Boş alt değeri dekoratif görseller için geçerli olabilir; açıklamanın kalitesi ölçülmez.</li><li>Düğmelerde metin veya bazı yaygın etiketleme yöntemleriyle ad bulunması. Bu kontrol tam erişilebilir ad hesaplaması yapmaz.</li></ul></details></section>
+<section class="panel after-panel" aria-labelledby="history-title"><h2 id="history-title">Tarama geçmişi</h2><p class="muted">Son 50 tarama bu tarayıcıda saklanır. Aynı adres yeniden tarandığında sonuç bir önceki taramayla karşılaştırılır.</p><div id="history"></div><button type="button" id="clear-history" class="danger">Geçmişi temizle</button></section>
+<section class="panel after-panel web-only"><h2>Web sürümü ve tam sürüm</h2><p>Bu sayfa ErişimKolay'ın web sürümüdür. Deneme sayfaları, kendi kodunu kontrol etme, kural rehberi, rapor ve tarama geçmişi burada çalışır. İki özellik yalnızca bilgisayara kurulan tam sürümde vardır:</p><ul><li><strong>Başka bir sitenin adresini tarama.</strong> Tarayıcılar, bir sayfanın başka sitelerin içeriğini okumasına güvenlik nedeniyle izin vermez; bu işi bilgisayardaki yerel sunucu yapar.</li><li><strong>Deney modu.</strong> Gönüllü katılımcılarla yapılan araştırma çalışması için.</li></ul><p><a class="indir" href="erisimkolay-tam-surum.zip" download>Tam sürümü indir (zip)</a></p><p class="muted">Tam sürüm Windows'ta çalışır; Microsoft Edge ve Node.js (nodejs.org) gerekir. Zip'i çıkarıp BASLAT.cmd dosyasına çift tıklaman yeterli; ilk açılışta gerekli paket kendiliğinden kurulur.</p></section>
+<section class="panel after-panel sunucu"><h2>Araştırma deneyi</h2><p>Gönüllü katılımcılarla Türkçe örnekli rehber ile standart teknik raporu karşılaştırmak için <a href="/deney">deney modunu aç</a>. Sunucu üzerinden açılmalıdır.</p></section>
+<footer>erisimkolay.com · Öğrenci araştırma projesi · Otomatik kontroller insan değerlendirmesinin yerini tutmaz.</footer>
+</main>
+<script src="kurallar.js"></script>
+<script src="ornekler.js"></script>
+<script src="tarayici-tarama.js"></script>
+<script>
+const badExample = `<!doctype html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+  <h1>Gezi planım</h1>
+  <img src="kapak.jpg">
+  <p>Şehir</p>
+  <input type="text">
+  <button></button>
+  <a href="/rota"></a>
+  <marquee>Yaz indirimi başladı!</marquee>
+</body>
+</html>`;
+const goodExample = `<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Gezi planım — İstanbul rotası</title>
+</head>
+<body>
+<main>
+  <h1>Gezi planım</h1>
+  <img src="kapak.jpg" alt="Galata Kulesi ve çevresi">
+  <label for="sehir">Şehir</label>
+  <input id="sehir" type="text">
+  <button>Rotayı kaydet</button>
+  <a href="/rota">Rota ayrıntıları</a>
+  <p>Yaz indirimi başladı!</p>
+</main>
+</body>
+</html>`;
+const source = document.getElementById('source');
+const results = document.getElementById('results');
+const status = document.getElementById('status');
+function loadExample(value){source.value=value;results.replaceChildren();status.textContent='Örnek yüklendi. Kodu kontrol et düğmesine bas.';}
+document.getElementById('bad').onclick=()=>loadExample(badExample);
+document.getElementById('good').onclick=()=>loadExample(goodExample);
+function checkHtml(text){
+ const doc=new DOMParser().parseFromString(text,'text/html');
+ const findings=[];
+ const add=(title,why,fix)=>findings.push({title,why,fix});
+ if(!doc.documentElement.getAttribute('lang')?.trim())add('Sayfanın dili belirtilmemiş','Ekran okuyucunun doğru telaffuz dilini seçmesi zorlaşabilir.','Türkçe sayfa için: <html lang="tr">');
+ if(!doc.querySelector('title')?.textContent.trim())add('Sayfanın başlığı eksik veya boş','Kullanıcı sekmeler arasında bu sayfayı ayırt etmekte zorlanabilir.','<title>Gezi planım — İstanbul rotası</title>');
+ doc.querySelectorAll('img').forEach((el,i)=>{if(!el.hasAttribute('alt'))add(`Görsel ${i+1}: alt niteliği eksik`,'Ekran okuyucu kullanan kişi görselin anlamını kaçırabilir.','Anlamlı görsel: <img src="kapak.jpg" alt="Galata Kulesi">. Yalnızca dekoratif görsel: alt="".');});
+ doc.querySelectorAll('button').forEach((el,i)=>{
+ const labelled=(el.getAttribute('aria-labelledby')||'').split(/\s+/).filter(Boolean).some(id=>doc.getElementById(id)?.textContent.trim());
+ const imageName=[...el.querySelectorAll('img[alt]')].some(img=>img.getAttribute('alt').trim());
+ if(!el.textContent.trim()&&!el.getAttribute('aria-label')?.trim()&&!labelled&&!imageName&&!el.getAttribute('title')?.trim())add(`Düğme ${i+1}: ad bulunamadı`,'Düğmenin hangi işlemi yaptığı yardımcı teknoloji kullanan kişiye açıklanmayabilir.','<button>Rotayı kaydet</button>');
+ });
+ return findings;
+}
+const runButton=document.getElementById('run');
+// Sunucu varsa kodu gerçek tarayıcıda 36 kuralla kontrol et; yoksa 4 kurallı yerel yedeğe dön.
+async function checkCode(){
+ results.replaceChildren();
+ if(!source.value.trim()){status.className='';status.textContent='Önce örnek seç veya HTML kodu gir.';source.focus();return;}
+ if(location.protocol==='file:'&&!sunucuVar){localCheck();return;}
+ runButton.disabled=true;status.className='loading';status.textContent='Kod kontrol ediliyor…';
+ try{
+  let report;
+  if(sunucuVar){
+   const response=await fetch('/api/html',{method:'POST',headers:{'Content-Type':'application/json','X-Erisim-Token':serverToken},body:JSON.stringify({html:source.value})});
+   report=await response.json();if(!response.ok)throw Error(report.error||'Kontrol tamamlanamadı.');
+  }else report=await tarayiciTarama.tara(source.value,kuralListesi);
+  const count=report.violations.reduce((s,v)=>s+v.nodes.length,0);
+  status.className='summary';status.textContent=`${report.rules.length} kural çalıştırıldı · ${report.violations.length} sorun türü / ${count} öğe`;
+  summaryCards(report,results);
+  if(!report.violations.length)addText(results,'p','Bu kurallarda sorun bulunmadı. Bu, sayfanın tamamen erişilebilir olduğu anlamına gelmez; klavye ve ekran okuyucuyla da dene.');
+  sortedViolations(report).forEach(item=>renderFinding(results,item,3));
+ }catch(error){status.className='notice';status.textContent='Kontrol tamamlanamadı: '+error.message;}
+ finally{runButton.disabled=false;}
+}
+runButton.onclick=checkCode;
+function localCheck(){
+ const findings=checkHtml(source.value);
+ status.className='notice';status.textContent=`Sunucu yok: yalnızca 4 temel yedek kontrol çalıştırıldı · ${findings.length} bulgu. Tam kontrol için BASLAT.cmd ile aç.`;
+ if(!findings.length){const p=document.createElement('p');p.textContent='Bu sınırlı kontrollerde sorun bulunmadı. Bu, sayfanın tamamen erişilebilir olduğu anlamına gelmez.';results.append(p);}
+ findings.forEach(f=>{const article=document.createElement('article');article.className='finding';const h=document.createElement('h3');h.textContent=f.title;const why=document.createElement('p');why.textContent=f.why;const fix=document.createElement('p');const strong=document.createElement('strong');strong.textContent='Nasıl düzeltilir? ';const code=document.createElement('code');code.textContent=f.fix;fix.append(strong,code);article.append(h,why,fix);results.append(article);});
+};
+loadExample(badExample);
+const serverToken='SERVER_TOKEN_PLACEHOLDER';
+// Yerel sunucu belirteci yerleştirdiyse tam sürüm; yoksa (GitHub Pages vb.) kontroller tarayıcıda çalışır.
+const sunucuVar=serverToken!=='SERVER_TOKEN_'+'PLACEHOLDER';
+const kuralListesi=Object.keys(explanations);
+if(!sunucuVar)document.body.classList.add('web-surum');
+const scanStatus=document.getElementById('scan-status');
+const scanResults=document.getElementById('scan-results');
+const scanButton=document.getElementById('scan-button');
+const demoButton=document.getElementById('scan-demo');
+const downloadButton=document.getElementById('download-report');
+let lastReport=null;
+const printButton=document.getElementById('print-report');
+function addText(parent,tag,text,className){const node=document.createElement(tag);node.textContent=text;if(className)node.className=className;parent.append(node);return node;}
+function codeExample(parent,bad,good){
+ const box=document.createElement('div');box.className='examples';
+ const wrong=document.createElement('div');wrong.className='wrong';addText(wrong,'strong','✗ Hatalı');addText(wrong,'pre',bad);
+ const right=document.createElement('div');right.className='right';addText(right,'strong','✓ Doğru');addText(right,'pre',good);
+ box.append(wrong,right);parent.append(box);
+}
+const impactOrder={critical:0,serious:1,moderate:2,minor:3};
+function sortedViolations(report){return [...report.violations].sort((a,b)=>(impactOrder[a.impact]??4)-(impactOrder[b.impact]??4));}
+function renderFinding(parent,item,maxNodes=5){
+ const [title,why,fix,bad,good,wcag]=explanations[item.id]||[item.help,'Bu bulgu elle incelenmeli.','Teknik kural açıklamasını kontrol et.'];
+ const article=document.createElement('article');article.className='finding impact-'+(item.impact||'none');
+ addText(article,'h3',title);
+ const badges=document.createElement('p');badges.className='badges';addText(badges,'span',`Önem: ${impacts[item.impact]||'Belirtilmemiş'}`,'badge '+(item.impact||''));addText(badges,'span',`${item.nodes.length} öğe`,'badge');article.append(badges);
+ if(wcag)addText(article,'p',wcag,'wcag');
+ const bk=bakanlikText(item.id);if(bk)addText(article,'p',bk,'wcag');
+ const pWhy=addText(article,'p','');addText(pWhy,'span','Neden önemli? ','lbl');pWhy.append(why);
+ const pFix=addText(article,'p','');addText(pFix,'span','Nasıl düzeltilir? ','lbl');pFix.append(fix);
+ if(bad&&good)codeExample(article,bad,good);
+ item.nodes.slice(0,maxNodes).forEach(node=>{const details=document.createElement('details');addText(details,'summary','İlgili öğe: '+node.target.join(' → '));addText(details,'code',node.html);article.append(details);});
+ if(item.nodes.length>maxNodes)addText(article,'p',`${item.nodes.length-maxNodes} öğe daha var.`,'muted');
+ if(explanations[item.id]){const more=addText(article,'p','','muted');const a=addText(more,'a','Kural rehberinde aç →');a.href='rehber.html#'+item.id;}
+ parent.append(article);
+}
+function summaryCards(report,parent=scanResults){
+ const totals={critical:0,serious:0,moderate:0,minor:0};
+ report.violations.forEach(v=>{if(v.impact in totals)totals[v.impact]+=v.nodes.length;});
+ const has=(list,id)=>list.some(x=>(x.id||x)===id);
+ const applicable=report.rules.filter(id=>has(report.violations,id)||has(report.passes,id)||has(report.incomplete,id));
+ const clean=applicable.filter(id=>!has(report.violations,id)).length;
+ const pct=applicable.length?Math.round(clean/applicable.length*100):100;
+ const overview=document.createElement('div');overview.className='overview';
+ const ring=document.createElement('div');ring.className='ring';ring.style.setProperty('--p',pct);ring.setAttribute('role','img');ring.setAttribute('aria-label',`Uygulanabilen ${applicable.length} kuraldan ${clean} tanesinde sorun yok (yüzde ${pct})`);
+ const inner=document.createElement('div');const t=addText(inner,'p','');t.style.margin='0';addText(t,'strong',`%${pct}`);addText(t,'span',`${clean}/${applicable.length} kural sorunsuz`);ring.append(inner);
+ const box=document.createElement('div');box.className='cards';box.setAttribute('role','group');box.setAttribute('aria-label','Bulguları önem derecesine göre süz');
+ const note=document.createElement('p');note.className='filter-note muted';note.setAttribute('aria-live','polite');
+ Object.entries(totals).forEach(([key,value])=>{
+  const card=document.createElement('button');card.type='button';card.className='card '+key;card.setAttribute('aria-pressed','false');card.disabled=!value;
+  addText(card,'strong',String(value));addText(card,'span',impacts[key]+' önemde öğe');
+  card.onclick=()=>{
+   const on=card.getAttribute('aria-pressed')!=='true';
+   box.querySelectorAll('.card').forEach(c=>c.setAttribute('aria-pressed','false'));card.setAttribute('aria-pressed',String(on));
+   parent.querySelectorAll('article.finding').forEach(a=>a.hidden=on&&!a.classList.contains('impact-'+key));
+   note.textContent=on?`Yalnızca “${impacts[key]}” önemdeki bulgular gösteriliyor. Tümünü görmek için karta tekrar bas.`:'';
+  };
+  box.append(card);
+ });
+ overview.append(ring,box);parent.append(overview,note);
+}
+function ruleTable(report){
+ const section=document.createElement('details');addText(section,'summary',`Çalıştırılan ${report.rules.length} kuralın durumu`);
+ const table=document.createElement('table');const head=table.createTHead().insertRow();['Kontrol','Durum','Kaynak'].forEach(t=>addText(head,'th',t));
+ const body=table.createTBody();
+ const has=(list,id)=>list.some(x=>(x.id||x)===id);
+ report.rules.forEach(id=>{
+  const row=body.insertRow();
+  const [label,cls]=has(report.violations,id)?['Sorun var','st-fail']:has(report.incomplete,id)?['Elle incele','st-review']:has(report.passes,id)?['Geçti','st-pass']:has(report.inapplicable,id)?['İlgili öğe yok','st-na']:['Çalışmadı','st-na'];
+  addText(row,'td',ruleNames[id]||id);
+  addText(row,'td',label,cls);addText(row,'td',explanations[id]?.[5]||'');
+ });
+ section.append(table);scanResults.append(section);
+}
+const HISTORY='erisimkolay-gecmis-v1';
+const demoFixedButton=document.getElementById('scan-demo-fixed');
+function loadHistory(){try{return JSON.parse(localStorage.getItem(HISTORY))||[];}catch{return [];}}
+function ruleCounts(report){const counts={};report.violations.forEach(v=>counts[v.id]=v.nodes.length);return counts;}
+function saveHistory(report){
+ const entry={url:report.url,variant:report.variant||'',time:report.time,limited:!!(report.quality?.limited||report.blocked>0),counts:ruleCounts(report)};
+ const list=loadHistory();const previous=list.find(e=>e.url===entry.url)||null;
+ list.unshift(entry);try{localStorage.setItem(HISTORY,JSON.stringify(list.slice(0,50)));}catch{}
+ return previous;
+}
+function comparison(previous,report){
+ const now=ruleCounts(report),before=previous.counts;
+ const ids=new Set([...Object.keys(before),...Object.keys(now)]);
+ const fixed=[],added=[],better=[],worse=[],same=[];
+ ids.forEach(id=>{const b=before[id]||0,n=now[id]||0;const name=ruleNames[id]||id;
+  if(b&&!n)fixed.push(name);else if(!b&&n)added.push(name);else if(n<b)better.push(`${name} (${b}→${n})`);else if(n>b)worse.push(`${name} (${b}→${n})`);else same.push(name);});
+ const box=document.createElement('div');box.className='compare';
+ addText(box,'h3',`Önceki taramayla karşılaştırma (${new Date(previous.time).toLocaleString('tr-TR')}${previous.variant?', '+previous.variant:''})`);
+ const total=o=>Object.values(o).reduce((s,x)=>s+x,0);
+ addText(box,'p',`Sorunlu öğe sayısı: ${total(before)} → ${total(now)}`);
+ [['✓ Tamamen düzelen',fixed,'st-pass'],['↓ Azalan',better,'st-pass'],['✗ Yeni çıkan',added,'st-fail'],['↑ Artan',worse,'st-fail'],['• Değişmeyen',same,'st-na']].forEach(([label,items,cls])=>{if(items.length){const p=addText(box,'p','');addText(p,'strong',`${label} (${items.length}): `,cls);p.append(items.join(', '));}});
+ if(!ids.size)addText(box,'p','İki taramada da seçili kurallarda sorun bulunmadı.');
+ scanResults.append(box);
+}
+function renderHistory(){
+ const box=document.getElementById('history');box.replaceChildren();const list=loadHistory();
+ if(!list.length){addText(box,'p','Henüz kayıtlı tarama yok.');return;}
+ const table=document.createElement('table');const head=table.createTHead().insertRow();['Tarih','Sayfa','Sorun türü','Sorunlu öğe','Durum'].forEach(t=>addText(head,'th',t));
+ const body=table.createTBody();
+ list.forEach(e=>{const row=body.insertRow();const counts=Object.values(e.counts);
+  [new Date(e.time).toLocaleString('tr-TR'),e.url+(e.variant?` (${e.variant})`:''),String(counts.length),String(counts.reduce((s,x)=>s+x,0)),e.limited?'Sınırlı tarama':'Tamamlandı'].forEach(t=>addText(row,'td',t));});
+ box.append(table);
+}
+document.getElementById('clear-history').onclick=()=>{if(confirm('Tarama geçmişi silinsin mi?')){localStorage.removeItem(HISTORY);renderHistory();}};
+// Bakanlık A seviyesi kontrol listesine göre 31 başarı kriterinin ön değerlendirmesi.
+function bakanlikSection(report){
+ const rows=bakanlikDurum(report);
+ report.bakanlik={liste:'Web Siteleri ve Mobil Uygulamaların Erişilebilirliği Kontrol Listesi - A Seviyesi',surum:bakanlikSurum,kriterler:rows.map(({bk,ad,wcag,durum,ids})=>({bk,ad,wcag,durum,kurallar:ids}))};
+ const auto=rows.filter(r=>r.durum!=='elle').length,sorun=rows.filter(r=>r.durum==='sorun').length,elle=rows.length-auto;
+ const box=document.createElement('section');box.className='bk-box';box.setAttribute('aria-labelledby','bk-title');
+ const h=addText(box,'h3','Bakanlık kontrol listesi (A seviyesi) ön değerlendirmesi');h.id='bk-title';
+ addText(box,'p',`${rows.length} başarı kriterinden ${auto} tanesi kısmen otomatik kontrol edildi; ${sorun} tanesinde sorun bulundu. ${elle} kriter yalnızca elle kontrol edilebilir.`);
+ addText(box,'p',`Aile ve Sosyal Hizmetler Bakanlığı “Web Siteleri ve Mobil Uygulamaların Erişilebilirliği Kontrol Listesi - A Seviyesi” ${bakanlikSurum} esas alınmıştır. Bu bir ön değerlendirmedir; resmî uygunluk tespiti veya Erişilebilirlik Logosu başvurusu yerine geçmez. “Sorun yok” görünen kriterler de elle doğrulanmalıdır.`,'muted');
+ const labels={sorun:['Sorun bulundu','st-fail'],incele:['Elle incele','st-review'],gecti:['Otomatik kontrolde sorun yok · elle doğrula','st-pass'],yok:['İlgili öğe bulunmadı · elle doğrula','st-na'],elle:['Elle kontrol edilmeli','st-review']};
+ const details=document.createElement('details');addText(details,'summary','31 başarı kriterinin ayrıntısı ve elle kontrol listesi');
+ const table=document.createElement('table');const head=table.createTHead().insertRow();['BK','Başarı kriteri','Durum','Neye bakılmalı?'].forEach(t=>addText(head,'th',t));
+ const body=table.createTBody();
+ rows.forEach(r=>{const row=body.insertRow();addText(row,'td',String(r.bk));addText(row,'td',`${r.ad} (WCAG ${r.wcag})`);const [l,c]=labels[r.durum];addText(row,'td',l,c);addText(row,'td',r.not);});
+ details.append(table);box.append(details);scanResults.append(box);
+}
+async function performScan(demo,fixed=false){
+ if(!sunucuVar&&!demo){scanStatus.className='notice';scanStatus.textContent='Web sürümünde başka sitelerin adresi taranamaz: tarayıcılar güvenlik nedeniyle buna izin vermez. Adres taraması için bilgisayara indirilen tam sürümü (BASLAT.cmd) kullan.';return;}
+ lastReport=null;downloadButton.disabled=true;printButton.disabled=true;scanButton.disabled=true;demoButton.disabled=true;demoFixedButton.disabled=true;scanResults.replaceChildren();scanStatus.className='loading';scanStatus.textContent='Sayfa açılıyor ve kontroller çalıştırılıyor. Yaklaşık 10–40 saniye sürebilir…';
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),45000);
+ try{
+  let report;
+  if(sunucuVar){
+   const response=await fetch(demo?'/api/demo':'/api/scan',{method:'POST',headers:{'Content-Type':'application/json','X-Erisim-Token':serverToken},body:JSON.stringify({url:document.getElementById('site-url').value,fixed}),signal:controller.signal});
+   report=await response.json();if(!response.ok)throw Error(report.error||'Kontrol tamamlanamadı.');
+  }else{
+   report=await tarayiciTarama.tara(fixed?ornekler.fixedFixture:ornekler.fixture,kuralListesi);
+   report.url='Yerleşik deneme sayfası';report.variant=fixed?'düzeltilmiş':'hatalı';
+  }
+  lastReport=report;downloadButton.disabled=false;printButton.disabled=false;
+  document.getElementById('report-meta').textContent=`İncelenen sayfa: ${report.url} · Tarih: ${new Date(report.time).toLocaleString('tr-TR')} · Motor: axe-core ${report.version}`;
+  const count=report.violations.reduce((sum,item)=>sum+item.nodes.length,0);
+  const limited=report.quality?.limited||report.blocked>0;
+  scanStatus.className=limited?'notice':'summary';
+  scanStatus.textContent=(limited?'Tarama eksik / sınırlı — sonuçlar kesin değildir. ':'Seçili kontroller tamamlandı. ')+`${report.violations.length} sorun türü / ${count} öğe · ${report.incomplete.length} kuralda elle inceleme · axe-core ${report.version}`;
+  addText(scanResults,'p','İncelenen sayfa: '+report.url+(report.variant?` (${report.variant})`:''),'page-line');
+  summaryCards(report);
+  const previous=saveHistory(report);renderHistory();
+  if(previous)comparison(previous,report);
+  if(!report.violations.length)addText(scanResults,'p',limited?'Yüklenen içerikte ihlal bulunmadı; ancak tarama sınırlı kaldığı için bu sonuç temiz rapor olarak kullanılamaz.':'Seçili kurallarda kesin ihlal bulunmadı. Elle inceleme sonuçlarını ve tarama sınırlarını da değerlendir.');
+  sortedViolations(report).forEach(item=>renderFinding(scanResults,item,5));
+  ruleTable(report);
+  bakanlikSection(report);
+  if(report.incomplete.length){const section=document.createElement('details');addText(section,'summary','Elle incelenmesi gereken sonuçlar');report.incomplete.forEach(item=>addText(section,'p',`${explanations[item.id]?.[0]||item.help} — ${item.nodes.length} öğe. Otomatik motor karar veremedi; bu sonuç kesin hata değildir.`));scanResults.append(section);}
+  if(report.blocked)addText(scanResults,'p',`${report.blocked} kaynak isteği yüklenemedi veya sınırlar nedeniyle engellendi. Görünüm ve sonuçlar etkilenmiş olabilir.`);
+  if(report.resourceIssues?.length){const section=document.createElement('details');addText(section,'summary','Yüklenemeyen kaynaklar ve nedenleri');report.resourceIssues.forEach(item=>{const entry=document.createElement('div');entry.className='finding';addText(entry,'p',`${item.type}: ${item.reason}`);addText(entry,'code',item.url);section.append(entry);});scanResults.append(section);}
+  if(report.quality?.loadTimedOut)addText(scanResults,'p','Sayfanın yüklenmesi bekleme süresinde tamamlanmadı.');
+  if(report.quality?.pageInfo.textLength<20)addText(scanResults,'p','Çok az sayfa metni yüklendi. Uygulama içeriği veya yükleme ekranı incelenmiş olabilir.');
+  if(report.quality?.pageErrors?.length){const section=document.createElement('details');addText(section,'summary','Sayfa çalışırken oluşan teknik hatalar');report.quality.pageErrors.forEach(error=>addText(section,'p',error));scanResults.append(section);}
+ }catch(error){scanStatus.className='notice';scanStatus.textContent=error.name==='AbortError'?'Tarama zaman aşımına uğradı. Daha sonra tekrar dene.':'Kontrol tamamlanamadı: '+error.message;}
+ finally{clearTimeout(timeout);scanButton.disabled=false;demoButton.disabled=false;demoFixedButton.disabled=false;}
+}
+document.getElementById('scan-form').onsubmit=event=>{event.preventDefault();performScan(false);};
+demoButton.onclick=()=>performScan(true);
+demoFixedButton.onclick=()=>performScan(true,true);
+renderHistory();
+document.querySelectorAll('.rule-count').forEach(el=>el.textContent=Object.keys(explanations).length);
+document.getElementById('rule-list').textContent=Object.values(ruleNames).join(', ');
+// Yazdırırken kapalı ayrıntıları açıp sonra eski hallerine döndür.
+let closedDetails=[];
+window.addEventListener('beforeprint',()=>{scanResults.querySelectorAll('.card[aria-pressed="true"]').forEach(c=>c.click());closedDetails=[...scanResults.querySelectorAll('details:not([open])')];closedDetails.forEach(d=>d.open=true);});
+window.addEventListener('afterprint',()=>{closedDetails.forEach(d=>d.open=false);closedDetails=[];});
+printButton.onclick=()=>{if(lastReport)window.print();};
+downloadButton.onclick=()=>{if(!lastReport)return;const blob=new Blob([JSON.stringify(lastReport,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='erisimkolay-rapor.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+if(!sunucuVar){
+ document.getElementById('scan-title').textContent='Deneme sayfalarını tara';
+ scanStatus.textContent='Web sürümü: kontroller bu tarayıcının içinde çalışır, hiçbir şey sunucuya gönderilmez. Önce hatalı, sonra düzeltilmiş deneme sayfasını tararsan önce/sonra karşılaştırması görünür. Kendi kodunu aşağıdaki alanda kontrol edebilirsin.';
+ document.getElementById('code-mode').textContent=`Kod, bu tarayıcının içinde yalıtılmış bir çerçevede ${kuralListesi.length} kuralla kontrol edilir. Koddaki betikler çalıştırılmaz ve hiçbir şey sunucuya gönderilmez.`;
+}else if(location.protocol!=='file:')scanStatus.textContent='Sunucuya bağlı. Bir adres yazabilir ya da internet gerektirmeyen deneme sayfalarını tarayabilirsin: önce hatalı, sonra düzeltilmiş sayfayı tararsan önce/sonra karşılaştırması görünür.';
+</script>
+</html>

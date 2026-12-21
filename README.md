@@ -13,6 +13,7 @@ Türkçe web erişilebilirliği kontrol aracı (öğrenci araştırma projesi). 
 | Kendi HTML kodunu kontrol etme (bulguların satır numarasıyla) | ✓ | ✓ |
 | Kural rehberi, elle kontrol listesi (31 Bakanlık kriteri), PDF/JSON/CSV rapor, tarama geçmişi | ✓ | ✓ |
 | Adres yazarak tarama ve sorunlu öğelerin ekran görüntüsü | | ✓ |
+| Sitenin diğer sayfalarını da tarama (en fazla 5 sayfa) ve site özeti | | ✓ |
 | Deney modu (Türkçe rehber ile standart teknik raporu karşılaştıran kullanıcı çalışması) | | ✓ |
 
 Web sürümünde hiçbir sayfa içeriği bir sunucuya gönderilmez. Fontlar ve kontrol motoru sitenin kendisinden yüklenir.
@@ -25,6 +26,17 @@ Gerekenler: [Node.js](https://nodejs.org) 20 veya üstü, Microsoft Edge ya da G
 - **macOS / Linux:** Terminal'de `sh baslat.sh` yaz. Tarayıcıda http://localhost:8765 (ya da http://localhost) açılır.
 
 Sunucu yalnızca `127.0.0.1` adresini dinler. Adres taramasında özel ağ adresleri (IPv4 ve IPv6) engellenir; her istek DNS çözümüne sabitlenir.
+
+## Sunum için
+
+Sunumu kendi bilgisayarından yapacaksan bu sırayı izleyebilirsin:
+
+1. `BASLAT.cmd` dosyasına çift tıkla (macOS / Linux: `sh baslat.sh`). Tarayıcıda ErişimKolay açılır; siyah pencereyi kapatma.
+2. İlk ekrandaki kutuya bir sitenin adresini yaz (ör. `tripyon.com`) ve **Tara**'ya bas. İstersen "Diğer sayfaları da tara" kutusunu işaretle; en fazla 5 sayfa daha taranır ve site özeti tablosu çıkar.
+3. Raporun başındaki **Önce bunları düzelt** listesini ve **Kimler etkileniyor** bölümünü göster.
+4. Bir bulguya geç: sorunlu öğenin ekran görüntüsünü (kırmızı çerçeveli), "yazısı olmayan düğme" gibi tarifini ve hatalı / doğru kod örneğini göster.
+5. İnternet yoksa: "İnternet yoksa: hatalı örnek sayfayı tara" bağlantısına bas, sonra **Diğer araçlar** bölümünden düzeltilmiş örnek sayfayı tara. İkinci taramada önce/sonra karşılaştırması görünür.
+6. Son olarak **Elle kontrol** sayfasında otomatik kontrol edilemeyen Bakanlık kriterlerinin nasıl değerlendirildiğini göster.
 
 ## Geliştirme
 

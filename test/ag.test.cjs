@@ -32,3 +32,14 @@ test('çözülemeyen adres Türkçe hata verir',async()=>{
  const {scan}=require('../scanner.cjs');
  await assert.rejects(scan('bu-alan-adi-yok-erisimkolay.invalid'),/Adres bulunamadı veya internet bağlantısı yok/);
 });
+
+test('site içi bağlantılar seçilir',()=>{
+ const {baglantiSec}=require('../scanner.cjs');
+ const t='https://tripyon.com/';
+ const h=['https://tripyon.com/','https://tripyon.com/#ust','https://tripyon.com/turlar','https://tripyon.com/turlar#a','https://tripyon.com/turlar?sayfa=2',
+  'https://baska.com/x','mailto:a@b.c','tel:123','https://tripyon.com/brosur.PDF','https://tripyon.com/hakkimizda','http://tripyon.com/iletisim',
+  'https://tripyon.com/blog','https://tripyon.com/sss','https://tripyon.com/fazla','javascript:void(0)'];
+ assert.deepEqual(baglantiSec(h,t),['https://tripyon.com/turlar','https://tripyon.com/turlar?sayfa=2','https://tripyon.com/hakkimizda','https://tripyon.com/blog','https://tripyon.com/sss']);
+ assert.deepEqual(baglantiSec(['::bozuk::'],t),[]);
+ assert.equal(baglantiSec(Array.from({length:50},(_,i)=>t+'s'+i),t).length,5);
+});

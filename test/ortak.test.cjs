@@ -50,3 +50,14 @@ test('öğe insan diliyle tarif edilir',()=>{
  assert.equal(ogeTarifi('<p style="color:#aaa">'+'çok uzun yazı '.repeat(20)),'"'+('çok uzun yazı '.repeat(20)).trim().slice(0,60)+'…" yazan metin');
  assert.equal(ogeTarifi(''),'öğe');
 });
+
+test('sayfalar sırayla taranır, hata diğerlerini durdurmaz',async()=>{
+ const {sayfalariTara}=require('../ortak.js');
+ const ilerleme=[];
+ const s=await sayfalariTara(['a','b','c'],async u=>{if(u==='b')throw Error('Site HTTP 403 yanıtı verdi.');return {url:u};},(i,n,u)=>ilerleme.push(`${i}/${n} ${u}`));
+ assert.deepEqual(s,[{url:'a',rapor:{url:'a'}},{url:'b',hata:'Site HTTP 403 yanıtı verdi.'},{url:'c',rapor:{url:'c'}}]);
+ assert.deepEqual(ilerleme,['1/3 a','2/3 b','3/3 c']);
+ let dur=false;
+ const d=await sayfalariTara(['a','b'],async u=>{dur=true;return {url:u};},null,()=>dur);
+ assert.equal(d.length,1);
+});

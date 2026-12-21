@@ -108,5 +108,18 @@ function ogeTarifi(html){
  return tur;
 }
 
+// Birden çok sayfayı sırayla tarar (sunucu aynı anda tek tarama yapar). Bir sayfanın hatası diğerlerini durdurmaz.
+async function sayfalariTara(adresler,tara,ilerleme,durdurulduMu){
+ const sonuc=[];
+ for(let i=0;i<adresler.length;i++){
+  if(durdurulduMu&&durdurulduMu())break;
+  const url=adresler[i];
+  if(ilerleme)ilerleme(i+1,adresler.length,url);
+  try{sonuc.push({url,rapor:await tara(url)});}
+  catch(e){sonuc.push({url,hata:e&&e.message?e.message:String(e)});}
+ }
+ return sonuc;
+}
+
 if(typeof document!=='undefined')document.querySelectorAll('.brand-version').forEach(el=>el.textContent='v'+SURUM);
-if(typeof module!=='undefined')module.exports={SURUM,raporDogrula,satirIsaretle,satirAyikla,ogeTarifi};
+if(typeof module!=='undefined')module.exports={SURUM,raporDogrula,satirIsaretle,satirAyikla,ogeTarifi,sayfalariTara};

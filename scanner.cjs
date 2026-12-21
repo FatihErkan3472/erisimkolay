@@ -61,6 +61,22 @@ async function publicAddress(hostname) {
 // Tarama yalnızca sayfa gerçekten eksik yüklendiyse "sınırlı" sayılır. Sayfanın kendi JavaScript hataları ve
 // bu sürümün bilerek atladığı GET dışı / video-ses istekleri normal ziyaretçinin gördüğünü değiştirmez.
 function taramaSinirliMi({blocked,loadTimedOut,textLength}){return blocked>0||loadTimedOut||textLength<20;}
+// "Diğer sayfaları da tara" için sayfadaki bağlantılardan aynı sitedeki ilk birkaç sayfayı seçer.
+// Bağlantılar mutlak adres olmalı (a.href). Aynı köken (şema dahil), # kısmı atılmış, taranan sayfanın kendisi ve dosya bağlantıları hariç.
+const DOSYA_UZANTISI=/\.(pdf|jpe?g|png|gif|svg|webp|zip|rar|docx?|xlsx?|pptx?|mp4|mp3|webm)$/i;
+function baglantiSec(hrefler,tabanUrl,sinir=5){
+ let taban;try{taban=new URL(tabanUrl);}catch{return [];}
+ const secilen=[];
+ for(const h of hrefler){
+  if(secilen.length>=sinir)break;
+  let u;try{u=new URL(h);}catch{continue;}
+  if(!['http:','https:'].includes(u.protocol)||u.origin!==taban.origin)continue;
+  u.hash='';
+  if(u.pathname+u.search===taban.pathname+taban.search||DOSYA_UZANTISI.test(u.pathname))continue;
+  if(!secilen.includes(u.href))secilen.push(u.href);
+ }
+ return secilen;
+}
 async function download(value, budget, redirects=0) {
  if(redirects>5) throw Error('Çok fazla yönlendirme var.');
  if(Date.now()>budget.deadline || ++budget.requests>200) throw Error('Tarama kaynak sınırına ulaştı.');
@@ -206,10 +222,12 @@ async function scan(value,{demo=false,fixed=false}={}) {
   }
   await page.addScriptTag({path:path.join(__dirname,'vendor/axe.min.js')});
   const result=await page.evaluate(axeCalistir,rules);
+  const sonUrl=demo?'':mainResponse?.url||target.href;
+  const baglantilar=demo?[]:baglantiSec(await page.$$eval('a[href]',as=>as.map(a=>a.href)).catch(()=>[]),sonUrl);
   const pageInfo=await page.evaluate(()=>({title:document.title,textLength:document.body?.innerText.trim().length||0,elements:document.querySelectorAll('body *').length}));
   await ogeGoruntuleri(page,result.violations,deadline+5000);
   const quality={limited:taramaSinirliMi({blocked,loadTimedOut,textLength:pageInfo.textLength}),loadTimedOut,pageErrors,pageInfo};
-  return {url:demo?'Yerleşik deneme sayfası':mainResponse?.url||target.href,variant:demo?(fixed?'düzeltilmiş':'hatalı'):undefined,time:new Date().toISOString(),rules,blocked,resourceIssues,quality,...result};
+  return {url:demo?'Yerleşik deneme sayfası':sonUrl,variant:demo?(fixed?'düzeltilmiş':'hatalı'):undefined,time:new Date().toISOString(),rules,blocked,resourceIssues,quality,baglantilar,...result};
  } finally {clearTimeout(timer);await context.close().catch(()=>{});await browser.close();}
 }
 // Kod kontrolü ve deney modu: yapıştırılan HTML'i tarar. Sayfa JavaScript'i ve tüm ağ istekleri kapalıdır.
@@ -243,4 +261,4 @@ async function scanHtml(html,{kurallar=rules,url='Katılımcı kodu'}={}){
  }finally{clearTimeout(timer);await context.close().catch(()=>{});}
 }
 async function kapat(){if(sharedBrowser){await sharedBrowser.close().catch(()=>{});sharedBrowser=null;}}
-module.exports={scan,scanHtml,parseTarget,publicIPv4,publicIPv6,publicAddress,taramaSinirliMi,rules,DENEY_KURALLARI,kapat,tarayiciAc,kanallariKapat};
+module.exports={scan,scanHtml,parseTarget,publicIPv4,publicIPv6,publicAddress,taramaSinirliMi,baglantiSec,rules,DENEY_KURALLARI,kapat,tarayiciAc,kanallariKapat};

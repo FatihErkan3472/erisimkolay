@@ -52,3 +52,32 @@ test('bakanlikDurum raporu kriterlere doğru eşler',()=>{
  const d=Object.fromEntries(k.bakanlikDurum(rapor).map(r=>[r.bk,r.durum]));
  assert.equal(d[1],'sorun');assert.equal(d[17],'gecti');assert.equal(d[16],'yok');assert.equal(d[2],'elle');
 });
+
+test('her kuralın etkilediği gruplar tanımlı',()=>{
+ const gruplar=Object.keys(k.etkilenenGruplar);
+ assert.equal(gruplar.length,6);
+ for(const id of kimlikler){
+  assert.ok(Array.isArray(k.etkilenenler[id])&&k.etkilenenler[id].length,id+': grup yok');
+  k.etkilenenler[id].forEach(g=>assert.ok(gruplar.includes(g),id+': '+g));
+ }
+ assert.ok(k.etkilenenler['image-alt'].includes('ekran-okuyucu'));
+ assert.ok(k.etkilenenler['color-contrast'].includes('az-goren'));
+ assert.ok(k.etkilenenler['scrollable-region-focusable'].includes('klavye'));
+ assert.ok(k.etkilenenler['video-caption'].includes('isitme'));
+ assert.ok(k.etkilenenler['target-size'].includes('motor'));
+ assert.ok(k.etkilenenler['marquee'].includes('bilissel'));
+});
+
+test('rapor özeti öncelik ve etkilenenleri çıkarır',()=>{
+ const n=a=>Array.from({length:a},()=>({target:['x'],html:'<x>'}));
+ const rapor={rules:['image-alt','color-contrast','button-name','label','document-title'],
+  violations:[{id:'color-contrast',impact:'serious',nodes:n(12)},{id:'button-name',impact:'critical',nodes:n(3)},{id:'label',impact:'critical',nodes:n(5)},{id:'image-alt',impact:'critical',nodes:n(1)}],
+  incomplete:[],passes:['document-title'],inapplicable:[]};
+ const o=k.raporOzeti(rapor);
+ assert.equal(o.uygulanabilen,5);assert.equal(o.sorunsuz,1);assert.equal(o.puan,20);
+ assert.deepEqual(o.oncelikli.map(x=>x.id),['label','button-name','image-alt']);
+ assert.equal(o.oncelikli[0].adet,5);
+ assert.equal(o.etkilenen[0].grup,'ekran-okuyucu');
+ assert.ok(o.etkilenen.every(e=>e.sorun>0&&e.ad));
+ assert.deepEqual(k.raporOzeti({rules:['x'],violations:[],incomplete:[],passes:[],inapplicable:['x']}).puan,100);
+});

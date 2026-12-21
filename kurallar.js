@@ -200,3 +200,32 @@ Object.assign(bakanlikMap,{
 });
 // Bakanlık kontrol listesinin yayımlandığı resmî sayfa.
 const bakanlikKaynak='https://www.aile.gov.tr/eyhgm/sayfalar/erisilebilirlik/';
+
+// Her kuralın ihlali en çok kimi zorlar? Özetteki "Kimler etkileniyor" bölümü bunu kullanır.
+const etkilenenGruplar={'ekran-okuyucu':'Ekran okuyucu kullananlar','az-goren':'Az görenler ve renk ayırt edemeyenler','klavye':'Yalnızca klavye kullananlar','isitme':'İşitme engelliler','bilissel':'Dikkat ve öğrenme güçlüğü yaşayanlar','motor':'El hareketi kısıtlı olanlar'};
+const etkilenenler=(()=>{
+ const E='ekran-okuyucu',A='az-goren',K='klavye',I='isitme',B='bilissel',M='motor';
+ const harita={
+  'document-title':[E,B],'heading-order':[E,B],'label':[E,B],'meta-refresh':[B,E],'no-autoplay-audio':[E,B],
+  'color-contrast':[A],'meta-viewport':[A],'link-in-text-block':[A],'marquee':[B,A],'blink':[B,A],
+  'bypass':[K,E],'skip-link':[K],'tabindex':[K],'scrollable-region-focusable':[K],'aria-hidden-focus':[K,E],'nested-interactive':[E,K],
+  'video-caption':[I],'target-size':[M],'autocomplete-valid':[B,M]
+ };
+ return Object.fromEntries(Object.keys(explanations).map(id=>[id,harita[id]||[E]]));
+})();
+
+// Rapordan sunum özetini çıkarır: puan, önce düzeltilecek 3 sorun, etkilenen gruplar.
+function raporOzeti(report){
+ const has=(list,id)=>list.some(x=>(x.id||x)===id);
+ const uygulanabilen=report.rules.filter(id=>has(report.violations,id)||has(report.passes,id)||has(report.incomplete,id));
+ const sorunsuz=uygulanabilen.filter(id=>!has(report.violations,id)).length;
+ const puan=uygulanabilen.length?Math.round(sorunsuz/uygulanabilen.length*100):100;
+ const sira=['critical','serious','moderate','minor'];
+ const derece=i=>{const s=sira.indexOf(i);return s<0?sira.length:s;};
+ const oncelikli=report.violations.map(v=>({id:v.id,impact:v.impact,adet:(v.nodes||[]).length}))
+  .sort((a,b)=>derece(a.impact)-derece(b.impact)||b.adet-a.adet).slice(0,3);
+ const sayac={};
+ report.violations.forEach(v=>(etkilenenler[v.id]||[]).forEach(g=>{sayac[g]=(sayac[g]||0)+1;}));
+ const etkilenen=Object.entries(sayac).filter(([,s])=>s>0).sort((a,b)=>b[1]-a[1]).map(([grup,sorun])=>({grup,ad:etkilenenGruplar[grup],sorun}));
+ return {puan,uygulanabilen:uygulanabilen.length,sorunsuz,oncelikli,etkilenen};
+}

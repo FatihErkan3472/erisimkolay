@@ -33,3 +33,20 @@ test('rapor doğrulama beklenmeyen alanları ve kuralları atar',()=>{
  const g=raporDogrula({rules:['image-alt'],violations:[{id:'image-alt',nodes:[{target:['img'],html:'',gorsel:'data:image/jpeg;base64,AAAA'}]}]});
  assert.equal(g.violations[0].nodes[0].gorsel,'data:image/jpeg;base64,AAAA');
 });
+
+test('öğe insan diliyle tarif edilir',()=>{
+ const {ogeTarifi}=require('../ortak.js');
+ assert.equal(ogeTarifi('<button class="x">Keşfet <svg></svg></button>'),'"Keşfet" yazan düğme');
+ assert.equal(ogeTarifi('<button type="button"><svg aria-hidden="true"><path d="M1"/></svg></button>'),'yazısı olmayan düğme');
+ assert.equal(ogeTarifi('<a href="/sepet" aria-label="Sepetim"></a>'),'"Sepetim" etiketli bağlantı');
+ assert.equal(ogeTarifi('<img src="k.jpg" alt="Galata Kulesi">'),'"Galata Kulesi" açıklamalı görsel');
+ assert.equal(ogeTarifi('<img src="k.jpg">'),'açıklaması olmayan görsel');
+ assert.equal(ogeTarifi('<input type="email" placeholder="E-posta">'),'"E-posta" yer tutuculu form alanı');
+ assert.equal(ogeTarifi('<input type="button" value="Gönder">'),'"Gönder" yazan düğme');
+ assert.equal(ogeTarifi('<select><option>İstanbul</option></select>'),'"İstanbul" yazan açılır liste');
+ assert.equal(ogeTarifi('<h2>Tur &amp; Gezi</h2>'),'"Tur & Gezi" yazan başlık (h2)');
+ assert.equal(ogeTarifi('<html><head></head><body>…'),'sayfanın kendisi');
+ assert.equal(ogeTarifi('<div role="button" tabindex="0"></div>'),'yazısı olmayan düğme');
+ assert.equal(ogeTarifi('<p style="color:#aaa">'+'çok uzun yazı '.repeat(20)),'"'+('çok uzun yazı '.repeat(20)).trim().slice(0,60)+'…" yazan metin');
+ assert.equal(ogeTarifi(''),'öğe');
+});

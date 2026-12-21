@@ -69,5 +69,44 @@ function satirAyikla(node){
  return {...node,satir:m?Number(m[1]):null,html:temizle(node.html),target:(node.target||[]).map(t=>Array.isArray(t)?t.map(temizle):temizle(t)),failureSummary:temizle(node.failureSummary)};
 }
 
+// Bulgu öğesini (axe'nin verdiği HTML parçası) insanın anlayacağı bir cümleyle tarif eder:
+// '<button><svg/></button>' -> 'yazısı olmayan düğme'. DOM kullanmaz; parça kesik olabilir.
+function ogeTarifi(html){
+ if(typeof html!=='string'||!html.trim())return 'öğe';
+ const m=/^\s*<([a-zA-Z][a-zA-Z0-9:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>?/.exec(html);
+ if(!m)return 'öğe';
+ const etiket=m[1].toLowerCase();
+ const cozumle=s=>s.replace(/&(amp|lt|gt|quot|#39|nbsp|#(\d+));/g,(t,ad,sayi)=>sayi?String.fromCodePoint(Number(sayi)):{amp:'&',lt:'<',gt:'>',quot:'"','#39':"'",nbsp:' '}[ad]);
+ const sadele=s=>cozumle(s).replace(/\s+/g,' ').trim();
+ const nitelik={};
+ for(const n of m[2].matchAll(/([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g))nitelik[n[1].toLowerCase()]=sadele(n[2]??n[3]??n[4]??'');
+ const rol=(nitelik.role||'').toLowerCase(),tip=(nitelik.type||'').toLowerCase();
+ let tur;
+ if(etiket==='html'||etiket==='body')return 'sayfanın kendisi';
+ if(rol==='button'||etiket==='button'||(etiket==='input'&&['button','submit','reset'].includes(tip)))tur='düğme';
+ else if(rol==='link'||etiket==='a')tur='bağlantı';
+ else if(rol==='img'||etiket==='img'||etiket==='svg')tur='görsel';
+ else if(etiket==='select')tur='açılır liste';
+ else if(etiket==='input'||etiket==='textarea')tur='form alanı';
+ else if(/^h[1-6]$/.test(etiket))tur=`başlık (${etiket})`;
+ else if(etiket==='iframe')tur='iç çerçeve';
+ else if(etiket==='ul'||etiket==='ol')tur='liste';
+ else if(etiket==='li')tur='liste öğesi';
+ else if(['p','span','label','td','th'].includes(etiket))tur='metin';
+ else tur='öğe';
+ const govde=html.slice(m[0].length).replace(/<(script|style)\b[\s\S]*?(<\/\1\s*>|$)/gi,' ').replace(/<[^>]*>?/g,' ');
+ const adaylar=[
+  [etiket==='input'||etiket==='textarea'?'':sadele(govde),'yazan'],
+  [nitelik['aria-label'],'etiketli'],[nitelik.alt,'açıklamalı'],
+  [etiket==='input'?nitelik.value:'','yazan'],[nitelik.title,'başlıklı'],[nitelik.placeholder,'yer tutuculu']
+ ];
+ const bulunan=adaylar.find(([ad])=>ad);
+ if(bulunan){const ad=bulunan[0].length>60?bulunan[0].slice(0,60)+'…':bulunan[0];return `"${ad}" ${bulunan[1]} ${tur}`;}
+ if(tur==='düğme'||tur==='bağlantı')return 'yazısı olmayan '+tur;
+ if(tur==='görsel')return 'açıklaması olmayan görsel';
+ if(tur==='form alanı'||tur==='açılır liste')return 'etiketi olmayan '+tur;
+ return tur;
+}
+
 if(typeof document!=='undefined')document.querySelectorAll('.brand-version').forEach(el=>el.textContent='v'+SURUM);
-if(typeof module!=='undefined')module.exports={SURUM,raporDogrula,satirIsaretle,satirAyikla};
+if(typeof module!=='undefined')module.exports={SURUM,raporDogrula,satirIsaretle,satirAyikla,ogeTarifi};

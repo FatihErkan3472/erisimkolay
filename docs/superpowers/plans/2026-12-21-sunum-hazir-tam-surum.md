@@ -24,7 +24,7 @@
 1. Site 403/bot koruması döndürür veya bir alt sayfa taranamaz → çoklu taramada o satır "Taranamadı: …" gösterir, diğer sayfalar devam eder (Task 4 testi).
 2. İnternet yok / alan adı çözülmüyor → "Adres bulunamadı veya internet bağlantısı yok." Türkçe hata, İngilizce `ENOTFOUND` değil (Task 3 testi).
 3. Öğe HTML'i 1800 karakterde kesilmiş, yalnızca simge/SVG içeriyor veya varlık (`&amp;`) içeriyor → tarif makul kalır (Task 1 testi).
-4. Ana sayfada 50 bağlantı, dış siteler, `#çapa`, `mailto:`, PDF, aynı sayfanın sorgulu hali → seçim tekrarsız ilk 5 iç sayfa (Task 5 testi).
+4. Ana sayfada 50 bağlantı, dış siteler, `#çapa`, `mailto:`, PDF, aynı sayfanın sorgulu hali → seçim tekrarsız ilk 5 iç sayfa (Task 4 testi).
 5. Sayfa yalnızca GET dışı istekleri engellenmiş ama tam yüklenmiş → "sınırlı" sayılmaz (Task 3 testi).
 
 ---

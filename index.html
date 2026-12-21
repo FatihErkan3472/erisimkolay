@@ -109,7 +109,7 @@
 </section>
 
 <main id="ana-icerik">
-  <section class="panel" id="scan-section" aria-labelledby="scan-title">
+  <section class="panel" id="scan-section" data-belir aria-labelledby="scan-title">
     <div id="report-head">
       <p class="report-title">ErişimKolay erişilebilirlik ön kontrol raporu</p>
       <p id="report-meta"></p>
@@ -141,7 +141,7 @@
     </details>
   </section>
 
-  <section class="panel after-panel" id="diger-araclar" aria-labelledby="diger-title">
+  <section class="panel after-panel" id="diger-araclar" data-belir aria-labelledby="diger-title">
     <h2 id="diger-title">Diğer araçlar</h2>
     <div class="arac-listesi">
       <div class="arac">
@@ -191,7 +191,7 @@
     </div>
   </section>
 
-  <div class="grid code-grid" id="kod-alani">
+  <div class="grid code-grid" id="kod-alani" data-belir>
     <section class="panel" aria-labelledby="code-title">
       <h2 id="code-title">Kendi HTML kodunu kontrol et</h2>
       <p class="panel-lead">Yayında olmayan bir sayfanın kodunu yapıştır. Hatalı örnekle başla, düzelt ve tekrar kontrol et.</p>
@@ -228,7 +228,7 @@
     </section>
   </div>
 
-  <section class="panel after-panel sunucu" aria-labelledby="fallback-title">
+  <section class="panel after-panel sunucu" aria-labelledby="fallback-title" data-belir>
     <h2 id="fallback-title">Sunucusuz yedek kontrol</h2>
     <p class="panel-lead">Sayfa dosyaya çift tıklanarak açılırsa (sunucu yokken) kod kontrolü tarayıcının kendi içinde 4 temel kuralla çalışır. Tam kontrol için BASLAT.cmd kullan.</p>
     <details>
@@ -242,7 +242,7 @@
     </details>
   </section>
 
-  <section class="panel after-panel" aria-labelledby="history-title">
+  <section class="panel after-panel" aria-labelledby="history-title" data-belir>
     <div class="panel-head">
       <div>
         <h2 id="history-title">Tarama geçmişi</h2>
@@ -253,7 +253,7 @@
     <div id="history"></div>
   </section>
 
-  <section class="panel after-panel web-only" aria-labelledby="edition-title">
+  <section class="panel after-panel web-only" aria-labelledby="edition-title" data-belir>
     <div class="split-note">
       <div>
         <h2 id="edition-title">Web sürümü ve tam sürüm</h2>
@@ -273,12 +273,12 @@
     </div>
   </section>
 
-  <section class="panel after-panel sunucu" aria-labelledby="experiment-title">
+  <section class="panel after-panel sunucu" aria-labelledby="experiment-title" data-belir>
     <h2 id="experiment-title">Araştırma deneyi</h2>
     <p class="panel-lead">Gönüllü katılımcılarla Türkçe örnekli rehber ile standart teknik raporu karşılaştırmak için <a href="/deney">deney modunu aç</a>. Sunucu üzerinden açılmalıdır.</p>
   </section>
 
-  <footer class="site-footer">
+  <footer class="site-footer" data-belir>
     <div class="altbilgi-ust">
       <div class="altbilgi-marka">
         <p class="altbilgi-ad">ErişimKolay <span class="brand-version">v0.9</span></p>
@@ -461,12 +461,12 @@ function summaryCards(report,parent=scanResults){
  const {puan:pct,uygulanabilen,sorunsuz:clean}=raporOzeti(report);const applicable={length:uygulanabilen};
  const overview=document.createElement('div');overview.className='overview';
  const ring=document.createElement('div');ring.className='ring';ring.style.setProperty('--p',pct);ring.setAttribute('role','img');ring.setAttribute('aria-label',`Uygulanabilen ${applicable.length} kuraldan ${clean} tanesinde sorun yok (yüzde ${pct})`);
- const inner=document.createElement('div');const t=addText(inner,'p','');t.style.margin='0';addText(t,'strong',`%${pct}`);addText(t,'span',`${clean}/${applicable.length} kural sorunsuz`);ring.append(inner);
+ const inner=document.createElement('div');const t=addText(inner,'p','');t.style.margin='0';const puanYazi=addText(t,'strong',`%${pct}`);puanYazi.dataset.say=pct;puanYazi.dataset.onek='%';addText(t,'span',`${clean}/${applicable.length} kural sorunsuz`);ring.append(inner);
  const box=document.createElement('div');box.className='cards';box.setAttribute('role','group');box.setAttribute('aria-label','Bulguları önem derecesine göre süz');
  const note=document.createElement('p');note.className='filter-note muted';note.setAttribute('aria-live','polite');
  Object.entries(totals).forEach(([key,value])=>{
   const card=document.createElement('button');card.type='button';card.className='card '+key;card.setAttribute('aria-pressed','false');card.disabled=!value;
-  addText(card,'strong',String(value));addText(card,'span',impacts[key]+' önemde öğe');
+  addText(card,'strong',String(value)).dataset.say=value;addText(card,'span',impacts[key]+' önemde öğe');
   card.onclick=()=>{
    const on=card.getAttribute('aria-pressed')!=='true';
    box.querySelectorAll('.card').forEach(c=>c.setAttribute('aria-pressed','false'));card.setAttribute('aria-pressed',String(on));
@@ -476,6 +476,7 @@ function summaryCards(report,parent=scanResults){
   box.append(card);
  });
  overview.append(ring,box);parent.append(overview,note);
+ window.erisimHareket?.say(overview);
 }
 // Rapor başı: önce düzeltilecek 3 sorun ve etkilenen gruplar (sunumda ilk bakılacak yer).
 function ozetBolumu(report,parent=scanResults){

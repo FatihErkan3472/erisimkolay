@@ -12,8 +12,8 @@ test.before(async()=>{
  tam=await sunucuBaslat();web=await statikSunucu();
 });
 test.after(async()=>{await tarayici?.close();await tam?.kapat();await web?.kapat();await require('../scanner.cjs').kapat();});
-async function sayfaAc(adres,genislik=1280){
- const context=await tarayici.newContext({viewport:{width:genislik,height:800}});
+async function sayfaAc(adres,genislik=1280,secenek={}){
+ const context=await tarayici.newContext({viewport:{width:genislik,height:800},...secenek});
  const page=await context.newPage();
  await page.goto(adres,{waitUntil:'load'});
  return page;
@@ -50,7 +50,8 @@ test('sayfa kendi erişilebilirlik denetiminden geçer (tam ve web)',async t=>{
  if(!tarayici)return t.skip('tarayıcı yok');
  for(const taban of [tam.adres,web.adres]){
   for(const sayfa of ['index.html','rehber.html','elle-kontrol.html']){
-   const page=await sayfaAc(taban+'/'+sayfa);
+   // Hareketi azalt kipi: kaydırınca belirecek bölümler de görünür olsun ki axe kontrastlarını denetlesin.
+   const page=await sayfaAc(taban+'/'+sayfa,1280,{reducedMotion:'reduce'});
    await page.addScriptTag({path:path.join(kok,'vendor/axe.min.js')});
    const ihlaller=await page.evaluate(async()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}})).violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).join(', ')));
    assert.deepEqual(ihlaller,[],taban+'/'+sayfa);
@@ -224,4 +225,38 @@ test('menü kaydırınca belirginleşir, altbilgi standartları anar',async t=>{
   for(const ifade of ['WCAG 2.2','Bakanlığı','axe-core'])assert.ok(alt.includes(ifade),sayfa+': '+ifade);
   await page.context().close();
  }
+});
+
+test('hareketi azalt: içerik hemen görünür, animasyon yok',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const context=await tarayici.newContext({viewport:{width:1280,height:800},reducedMotion:'reduce'});
+ const page=await context.newPage();await page.goto(tam.adres+'/');
+ assert.ok(await page.locator('[data-belir]').count()>=3);
+ assert.equal(await page.evaluate(()=>[...document.querySelectorAll('[data-belir]')].every(e=>getComputedStyle(e).opacity==='1')),true);
+ const sure=await page.evaluate(()=>parseFloat(getComputedStyle(document.querySelector('.hero-gorsel .tarama-cizgisi')).animationDuration));
+ assert.ok(sure<0.001,String(sure));
+ await context.close();
+});
+
+test('JavaScript kapalıyken içerik görünür',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const context=await tarayici.newContext({javaScriptEnabled:false});
+ const page=await context.newPage();await page.goto(tam.adres+'/');
+ assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('diger-araclar')).opacity),'1');
+ await context.close();
+});
+
+test('puan sayacı doğru değerde biter, bölümler kaydırınca belirir',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await sayfaAc(tam.adres+'/');
+ assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('kod-alani')).opacity),'0');
+ await page.click('#scan-demo');
+ await page.waitForSelector('#scan-results .ring',{timeout:60000});
+ await page.waitForTimeout(1500);
+ const etiket=await page.locator('#scan-results .ring').getAttribute('aria-label');
+ const yuzde=/yüzde (\d+)/.exec(etiket)[1];
+ assert.equal(await page.locator('#scan-results .ring strong').innerText(),'%'+yuzde);
+ await page.locator('#kod-alani').scrollIntoViewIfNeeded();
+ await page.waitForFunction(()=>getComputedStyle(document.getElementById('kod-alani')).opacity==='1');
+ await page.context().close();
 });

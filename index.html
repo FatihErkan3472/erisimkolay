@@ -108,6 +108,53 @@
   </div>
 </section>
 
+<section class="nasil-bant" id="nasil-calisir" aria-labelledby="nasil-baslik" data-belir>
+  <div class="nasil-ic">
+    <h2 id="nasil-baslik">Üç adımda nasıl çalışır?</h2>
+    <ol class="adimlar" role="list">
+      <li class="adim">
+        <svg class="adim-sahne" viewBox="0 0 320 136" width="320" height="136" aria-hidden="true" focusable="false">
+          <rect class="s-alan" x="16" y="44" width="200" height="48" rx="7"/>
+          <text class="s-kod" x="30" y="73">ornek-site.com</text>
+          <rect class="s-imlec" x="134" y="58" width="2" height="20"/>
+          <rect class="s-dugme" x="226" y="44" width="78" height="48" rx="7"/>
+          <text class="s-dugme-yazi" x="265" y="73" text-anchor="middle">Tara</text>
+          <path class="s-ok" d="M284 78l0 25 6.5-5.5 4.5 10 5-2.2-4.5-10 8.5-.8z"/>
+        </svg>
+        <h3>1. Sayfayı seç</h3>
+        <p class="sunucu">Sitenin adresini kutuya yaz ve Tara'ya bas. Üyelik gerekmez.</p>
+        <p class="web-only">Örnek sayfayı tara, yer imini kullan ya da kendi HTML kodunu yapıştır.</p>
+      </li>
+      <li class="adim">
+        <svg class="adim-sahne" viewBox="0 0 320 136" width="320" height="136" aria-hidden="true" focusable="false">
+          <path class="s-cizgi" d="M16 36.5h288M16 68.5h288M16 100.5h288"/>
+          <text class="s-yazi" x="20" y="25">Görsel açıklaması</text>
+          <text class="s-yazi" x="20" y="57">Sayfa dili</text>
+          <text class="s-yazi" x="20" y="89">Düğme adı</text>
+          <text class="s-yazi" x="20" y="121">Renk kontrastı</text>
+          <g class="s-kotu s-imza"><circle cx="292" cy="20" r="9"/><path d="M288.5 16.5l7 7m0-7l-7 7"/></g>
+          <g class="s-iyi s-imza"><circle cx="292" cy="52" r="9"/><path d="M287.5 52.5l3 3 6-6.5"/></g>
+          <g class="s-kotu s-imza"><circle cx="292" cy="84" r="9"/><path d="M288.5 80.5l7 7m0-7l-7 7"/></g>
+          <g class="s-iyi s-imza"><circle cx="292" cy="116" r="9"/><path d="M287.5 116.5l3 3 6-6.5"/></g>
+        </svg>
+        <h3>2. Kontrolü bekle</h3>
+        <p>Görseller, düğmeler, form alanları ve renkler <span class="rule-count">60</span> kurala göre tek tek denetlenir.</p>
+      </li>
+      <li class="adim">
+        <svg class="adim-sahne" viewBox="0 0 320 136" width="320" height="136" aria-hidden="true" focusable="false">
+          <text class="s-yazi s-kalin" x="20" y="29">Düğmenin adı eksik</text>
+          <rect class="s-silinen" x="12" y="46" width="296" height="32" rx="5"/>
+          <text class="s-kod s-silinen-yazi" x="22" y="66">- &lt;button&gt;</text>
+          <rect class="s-eklenen s-imza" x="12" y="86" width="296" height="32" rx="5"/>
+          <text class="s-kod s-eklenen-yazi s-imza" x="22" y="106">+ &lt;button aria-label="Sepete ekle"&gt;</text>
+        </svg>
+        <h3>3. Raporu oku, düzelt</h3>
+        <p>Her sorunun yerini, nedenini ve doğru kodunu gör. Düzeltip yeniden tara; fark raporda çıkar.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
 <main id="ana-icerik">
   <section class="panel" id="scan-section" data-belir aria-labelledby="scan-title">
     <div id="report-head">
@@ -133,6 +180,35 @@
     <button type="button" id="cok-sayfa-durdur" class="danger" hidden>Durdur</button>
     <p id="scan-status" role="status">Site taraması için BASLAT.cmd dosyasını çalıştırıp http://erisimkolay.localhost adresini aç.</p>
     <div id="scan-results"></div>
+    <div id="bos-durum" class="bos-durum">
+      <div class="bos-anlat">
+        <h3>Sonuç burada görünür</h3>
+        <p>Rapor önce düzeltilecek üç sorunu ve kimlerin etkilendiğini söyler. Ardından her sorunu yandaki gibi ayrı bir kartta açıklar.</p>
+        <button type="button" id="bos-demo">Hatalı örnek sayfayı tara</button>
+      </div>
+      <figure class="ornek-bulgu finding bulgu impact-critical">
+        <div class="bulgu-bas">
+          <span class="bulgu-simge"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9zM12 8v4.5M12 16h.01"/></svg></span>
+          <p class="ornek-ad">Düğmenin adı eksik</p>
+          <p class="badges"><span class="badge critical">Önem: Kritik</span></p>
+        </div>
+        <div class="ornek-ikili">
+          <div>
+            <p class="ornek-durum st-fail">Hatalı</p>
+            <span class="ornek-dugme" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.6 11.4h10.4l2.3-8.4H6.4"/></svg></span>
+            <code>&lt;button&gt;</code>
+            <p class="ornek-ses"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2.5v6H6l5 4zM15.5 9a4 4 0 0 1 0 6M18.5 6a8.5 8.5 0 0 1 0 12"/></svg><span>Ekran okuyucu: <strong>“düğme”</strong></span></p>
+          </div>
+          <div>
+            <p class="ornek-durum st-pass">Düzeltilmiş</p>
+            <span class="ornek-dugme" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.6 11.4h10.4l2.3-8.4H6.4"/></svg></span>
+            <code>&lt;button aria-label="Sepete ekle"&gt;</code>
+            <p class="ornek-ses"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2.5v6H6l5 4zM15.5 9a4 4 0 0 1 0 6M18.5 6a8.5 8.5 0 0 1 0 12"/></svg><span>Ekran okuyucu: <strong>“Sepete ekle, düğme”</strong></span></p>
+          </div>
+        </div>
+        <figcaption>Örnek bulgu. İki düğme ekranda aynı görünür; ekran okuyucu kullanan kişi farkı duyar.</figcaption>
+      </figure>
+    </div>
 
     <details>
       <summary>Kapsam ve sınırlar</summary>
@@ -141,7 +217,7 @@
     </details>
   </section>
 
-  <section class="panel after-panel" id="diger-araclar" data-belir aria-labelledby="diger-title">
+  <section class="bolum after-panel" id="diger-araclar" data-belir aria-labelledby="diger-title">
     <h2 id="diger-title">Diğer araçlar</h2>
     <div class="arac-listesi">
       <div class="arac">
@@ -155,7 +231,7 @@
       <div class="arac">
         <h3>Kaydedilmiş rapor</h3>
         <p>Daha önce indirdiğin JSON raporunu ya da yer imi panelinden kaydettiğin raporu yeniden göster.</p>
-        <button type="button" id="open-report" class="quiet">
+        <button type="button" id="open-report">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 12 12 15 15"/><line x1="12" x2="12" y1="12" y2="18"/></svg>
             Rapor dosyasını aç
           </button>
@@ -165,6 +241,11 @@
         <h3>Kendi HTML kodun</h3>
         <p>Henüz yayında olmayan bir sayfanın kodunu yapıştır; hatalar satır numarasıyla gösterilir.</p>
         <a class="indir ikincil" href="#kod-alani">Kod kontrolüne git</a>
+      </div>
+      <div class="arac sunucu">
+        <h3>Araştırma deneyi</h3>
+        <p>Gönüllü katılımcılarla, Türkçe örnekli rehberi standart teknik raporla karşılaştır.</p>
+        <a class="indir ikincil" href="/deney">Deney modunu aç</a>
       </div>
     </div>
 
@@ -192,7 +273,7 @@
   </section>
 
   <div class="grid code-grid" id="kod-alani" data-belir>
-    <section class="panel" aria-labelledby="code-title">
+    <section class="kod-sol" aria-labelledby="code-title">
       <h2 id="code-title">Kendi HTML kodunu kontrol et</h2>
       <p class="panel-lead">Yayında olmayan bir sayfanın kodunu yapıştır. Hatalı örnekle başla, düzelt ve tekrar kontrol et.</p>
 
@@ -219,30 +300,36 @@
         </button>
       </div>
       <p class="muted" id="code-mode">Kod, bu bilgisayardaki yerel sunucuda internete kapalı bir tarayıcı sekmesinde <span class="rule-count">60</span> kuralla kontrol edilir. Koddaki betikler çalıştırılmaz ve hiçbir şey dışarı gönderilmez.</p>
+      <details class="sunucu">
+        <summary>Sunucu çalışmıyorsa ne olur?</summary>
+        <p>Sayfa dosyaya çift tıklanarak açılırsa kod kontrolü tarayıcının kendi içinde 4 temel kuralla çalışır. Tam kontrol için BASLAT.cmd kullan.</p>
+        <ul>
+          <li>Sayfanın dil bilgisinin bulunması.</li>
+          <li>Boş olmayan bir sayfa başlığının bulunması.</li>
+          <li>Görsellerde alt niteliğinin bulunması. Boş alt değeri dekoratif görseller için geçerli olabilir; açıklamanın kalitesi ölçülmez.</li>
+          <li>Düğmelerde metin veya bazı yaygın etiketleme yöntemleriyle ad bulunması. Bu kontrol tam erişilebilir ad hesaplaması yapmaz.</li>
+        </ul>
+      </details>
     </section>
 
-    <section class="panel" aria-labelledby="result-title">
+    <section class="kod-sag" aria-labelledby="result-title">
       <h2 id="result-title">Kod kontrolü sonuçları</h2>
       <p id="status" role="status">Henüz kontrol yapılmadı.</p>
       <div id="results"></div>
+      <div class="kod-bos">
+        <h3>Örneğin bunlara bakılır</h3>
+        <ul>
+          <li>Sayfanın dili ve başlığı var mı?</li>
+          <li>Görsellerin açıklaması yazılmış mı?</li>
+          <li>Düğmelerin, bağlantıların ve form alanlarının adı var mı?</li>
+          <li>Yazı ile arka plan arasında yeterli kontrast var mı?</li>
+        </ul>
+        <p>Bulunan her sorun, düzenleyicideki satır numarasıyla burada listelenir.</p>
+      </div>
     </section>
   </div>
 
-  <section class="panel after-panel sunucu" aria-labelledby="fallback-title" data-belir>
-    <h2 id="fallback-title">Sunucusuz yedek kontrol</h2>
-    <p class="panel-lead">Sayfa dosyaya çift tıklanarak açılırsa (sunucu yokken) kod kontrolü tarayıcının kendi içinde 4 temel kuralla çalışır. Tam kontrol için BASLAT.cmd kullan.</p>
-    <details>
-      <summary>Yedek kontrol neleri kontrol ediyor?</summary>
-      <ul>
-        <li>Sayfanın dil bilgisinin bulunması.</li>
-        <li>Boş olmayan bir sayfa başlığının bulunması.</li>
-        <li>Görsellerde alt niteliğinin bulunması. Boş alt değeri dekoratif görseller için geçerli olabilir; açıklamanın kalitesi ölçülmez.</li>
-        <li>Düğmelerde metin veya bazı yaygın etiketleme yöntemleriyle ad bulunması. Bu kontrol tam erişilebilir ad hesaplaması yapmaz.</li>
-      </ul>
-    </details>
-  </section>
-
-  <section class="panel after-panel" aria-labelledby="history-title" data-belir>
+  <section class="bolum after-panel" aria-labelledby="history-title" data-belir>
     <div class="panel-head">
       <div>
         <h2 id="history-title">Tarama geçmişi</h2>
@@ -271,11 +358,6 @@
         <p class="muted">Windows, macOS ve Linux'ta çalışır; Node.js (nodejs.org) ile Microsoft Edge veya Google Chrome gerekir. Arşivi çıkar; Windows'ta BASLAT.cmd dosyasına çift tıkla, macOS ve Linux'ta Terminal'de <code>sh baslat.sh</code> yaz. İlk açılışta gerekli paket kendiliğinden kurulur.</p>
       </div>
     </div>
-  </section>
-
-  <section class="panel after-panel sunucu" aria-labelledby="experiment-title" data-belir>
-    <h2 id="experiment-title">Araştırma deneyi</h2>
-    <p class="panel-lead">Gönüllü katılımcılarla Türkçe örnekli rehber ile standart teknik raporu karşılaştırmak için <a href="/deney">deney modunu aç</a>. Sunucu üzerinden açılmalıdır.</p>
   </section>
 
   <footer class="site-footer" data-belir>
@@ -426,33 +508,56 @@ const printButton=document.getElementById('print-report');
 const openReportButton=document.getElementById('open-report');
 const impactOrder={critical:0,serious:1,moderate:2,minor:3};
 function sortedViolations(report){return [...report.violations].sort((a,b)=>(impactOrder[a.impact]??4)-(impactOrder[b.impact]??4));}
+// Önem derecesi simgeleri (sabit SVG yolları; dışarıdan gelen metin içermez).
+const onemYolu={critical:'M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9zM12 8v4.5M12 16h.01',serious:'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4.5M12 17h.01',moderate:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 7.5v5M12 16h.01',minor:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 16v-4.5M12 8h.01'};
+// Bu genişliğe kadar olan ekran görüntüsü metnin yanına sığar; daha genişi küçülüp okunmaz olmasın diye alta tam boy konur.
+const YAN_GORSEL=520;
+function yerKutusu(node,govde,kod){
+ // Sorunlu yer önce insan diliyle ("yazısı olmayan düğme") ve görüntüsüyle; seçici ve kod "teknik ayrıntı"da.
+ const yer=document.createElement('div');yer.className='oge-yer';
+ const tarif=addText(yer,'p','','oge-tarif');
+ if(node.satir)tarif.append(`Satır ${node.satir}: `);
+ addText(tarif,'strong',ogeTarifi(node.html));
+ if(node.gorsel){
+  const fig=document.createElement('figure');fig.className='oge-gorsel';const img=document.createElement('img');
+  if(govde)img.onload=()=>govde.classList.toggle('yan',img.naturalWidth<=YAN_GORSEL);
+  img.src=node.gorsel;img.alt='Sorunlu öğenin sayfadaki görüntüsü; öğe kırmızı çerçeveyle işaretli.';
+  fig.append(img);addText(fig,'figcaption','Öğenin sayfadaki yeri (kırmızı çerçeve)','muted');yer.append(fig);
+ }
+ if(kod&&node.satir){const git=addText(yer,'button',`Satır ${node.satir}: koda git`,'quiet');git.type='button';git.onclick=()=>satiraGit(node.satir);}
+ const details=document.createElement('details');
+ addText(details,'summary','Teknik ayrıntı (kod ve seçici)');
+ addText(details,'p','Seçici: '+node.target.join(' > '),'muted secici');
+ addText(details,'code',node.html);
+ yer.append(details);return yer;
+}
 function renderFinding(parent,item,{maxNodes=5,kod=false}={}){
  const [title,why,fix,bad,good,wcag]=explanations[item.id]||[item.help,'Bu bulgu elle incelenmeli.','Teknik kural açıklamasını kontrol et.'];
- const article=document.createElement('article');article.className='finding impact-'+(item.impact||'none');
+ const kutu=(ust,sinif)=>{const d=document.createElement('div');d.className=sinif;ust.append(d);return d;};
+ const article=document.createElement('article');article.className='finding bulgu impact-'+(item.impact||'none');
  article.id=(kod?'kod-bulgu-':'bulgu-')+item.id;
- addText(article,'h3',title);
- const badges=document.createElement('p');badges.className='badges';addText(badges,'span',`Önem: ${impacts[item.impact]||'Belirtilmemiş'}`,'badge '+(item.impact||''));addText(badges,'span',`${item.nodes.length} öğe`,'badge');article.append(badges);
- if(wcag)addText(article,'p',wcag,'wcag');
- const bk=bakanlikText(item.id);if(bk)addText(article,'p',bk,'wcag');
- const pWhy=addText(article,'p','');addText(pWhy,'span','Neden önemli? ','lbl');pWhy.append(why);
- const pFix=addText(article,'p','');addText(pFix,'span','Nasıl düzeltilir? ','lbl');pFix.append(fix);
- if(bad&&good)codeExample(article,bad,good);
- // Her sorunlu yer önce insan diliyle ("yazısı olmayan düğme") ve görüntüsüyle; seçici ve kod "teknik ayrıntı"da.
- item.nodes.slice(0,maxNodes).forEach(node=>{
-  const yer=document.createElement('div');yer.className='oge-yer';
-  const tarif=addText(yer,'p','','oge-tarif');
-  if(node.satir)tarif.append(`Satır ${node.satir}: `);
-  addText(tarif,'strong',ogeTarifi(node.html));
-  if(node.gorsel){const fig=document.createElement('figure');fig.className='oge-gorsel';const img=document.createElement('img');img.src=node.gorsel;img.alt='Sorunlu öğenin sayfadaki görüntüsü; öğe kırmızı çerçeveyle işaretli.';fig.append(img);addText(fig,'figcaption','Öğenin sayfadaki yeri (kırmızı çerçeve)','muted');yer.append(fig);}
-  if(kod&&node.satir){const git=addText(yer,'button',`Satır ${node.satir}: koda git`,'quiet');git.type='button';git.onclick=()=>satiraGit(node.satir);}
-  const details=document.createElement('details');
-  addText(details,'summary','Teknik ayrıntı (kod ve seçici)');
-  addText(details,'p','Seçici: '+node.target.join(' > '),'muted secici');
-  addText(details,'code',node.html);
-  yer.append(details);article.append(yer);
- });
- if(item.nodes.length>maxNodes)addText(article,'p',`${item.nodes.length-maxNodes} öğe daha var.`,'muted');
- if(explanations[item.id]){const more=addText(article,'p','','muted');const a=addText(more,'a','Kural rehberinde incele');a.href='rehber.html#'+item.id;}
+ const bas=kutu(article,'bulgu-bas');
+ const simge=addText(bas,'span','','bulgu-simge');simge.innerHTML=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${onemYolu[item.impact]||onemYolu.minor}"/></svg>`;
+ addText(bas,'h3',title);
+ const badges=addText(bas,'p','','badges');addText(badges,'span',`Önem: ${impacts[item.impact]||'Belirtilmemiş'}`,'badge '+(item.impact||''));addText(badges,'span',`${item.nodes.length} öğe`,'badge');
+ const icerik=kutu(article,'bulgu-icerik');
+ const govde=kutu(icerik,'bulgu-govde'),metin=kutu(govde,'bulgu-metin');
+ const pWhy=addText(metin,'p','');addText(pWhy,'span','Neden önemli? ','lbl');pWhy.append(why);
+ const pFix=addText(metin,'p','');addText(pFix,'span','Nasıl düzeltilir? ','lbl');pFix.append(fix);
+ // Tarama raporunda ilk yer açık, kalanlar ayrıntıda; kod kontrolünde satır düğmeleri hep görünür.
+ const yerler=item.nodes.slice(0,maxNodes),acik=kod?maxNodes:1,yerAlani=kutu(govde,'bulgu-yerler');
+ yerler.slice(0,acik).forEach((node,i)=>yerAlani.append(yerKutusu(node,!kod&&i===0?govde:null,kod)));
+ if(yerler.length>acik){
+  const diger=document.createElement('details');diger.className='diger-yerler';addText(diger,'summary',`Aynı sorunun olduğu ${item.nodes.length-acik} yer daha`);
+  yerler.slice(acik).forEach(node=>diger.append(yerKutusu(node,null,kod)));
+  if(item.nodes.length>maxNodes)addText(diger,'p',`Yalnızca ilk ${maxNodes} yer gösteriliyor; ${item.nodes.length-maxNodes} öğe daha var.`,'muted');
+  icerik.append(diger);
+ }else if(item.nodes.length>maxNodes)addText(yerAlani,'p',`${item.nodes.length-maxNodes} öğe daha var.`,'muted');
+ if(bad&&good)codeExample(icerik,bad,good);
+ const alt=kutu(icerik,'bulgu-alt');
+ if(wcag)addText(alt,'p',wcag,'wcag');
+ const bk=bakanlikText(item.id);if(bk)addText(alt,'p',bk,'wcag');
+ if(explanations[item.id]){const more=addText(alt,'p','','wcag');const a=addText(more,'a','Kural rehberinde incele');a.href='rehber.html#'+item.id;}
  parent.append(article);
 }
 function summaryCards(report,parent=scanResults){
@@ -508,7 +613,7 @@ function ruleTable(report){
   addText(row,'td',ruleNames[id]||id);
   addText(row,'td',label,cls);addText(row,'td',explanations[id]?.[5]||'');
  });
- wrap.append(table);section.append(wrap);scanResults.append(section);
+ wrap.append(table);kaydirilabilir(wrap,'Kuralların durumu tablosu');section.append(wrap);scanResults.append(section);
 }
 const HISTORY='erisimkolay-gecmis-v1';
 const demoFixedButton=document.getElementById('scan-demo-fixed');
@@ -542,7 +647,7 @@ function renderHistory(){
  const body=table.createTBody();
  list.forEach(e=>{const row=body.insertRow();const counts=Object.values(e.counts);
   [new Date(e.time).toLocaleString('tr-TR'),e.url+(e.variant?` (${e.variant})`:''),String(counts.length),String(counts.reduce((s,x)=>s+x,0)),e.limited?'Sınırlı tarama':'Tamamlandı'].forEach(t=>addText(row,'td',t));});
- wrap.append(table);box.append(wrap);
+ wrap.append(table);kaydirilabilir(wrap,'Tarama geçmişi tablosu');box.append(wrap);
 }
 document.getElementById('clear-history').onclick=()=>{if(confirm('Tarama geçmişi silinsin mi?')){localStorage.removeItem(HISTORY);renderHistory();}};
 // Bakanlık A seviyesi kontrol listesine göre 31 başarı kriterinin ön değerlendirmesi.
@@ -561,7 +666,7 @@ function bakanlikSection(report){
  const table=document.createElement('table');const head=table.createTHead().insertRow();['BK','Başarı kriteri','Durum','Neye bakılmalı?'].forEach(t=>addText(head,'th',t));
  const body=table.createTBody();
  rows.forEach(r=>{const row=body.insertRow();addText(row,'td',String(r.bk));addText(row,'td',`${r.ad} (WCAG ${r.wcag})`);const [l,c]=labels[r.durum];addText(row,'td',l,c);addText(row,'td',r.not);});
- wrap.append(table);details.append(wrap);box.append(details);scanResults.append(box);
+ wrap.append(table);kaydirilabilir(wrap,'Bakanlık kriterleri tablosu');details.append(wrap);box.append(details);scanResults.append(box);
 }
 function taramaDugmeleri(kilitli){scanButton.disabled=kilitli;demoButton.disabled=kilitli;demoFixedButton.disabled=kilitli;openReportButton.disabled=kilitli;}
 async function performScan(demo,fixed=false){
@@ -636,7 +741,7 @@ function siteOzetiTablosu(sonuclar){
   b.setAttribute('aria-label','Raporu göster: '+s.url);
   b.onclick=()=>{raporuGoster(s.rapor,{siteOzeti:true,kaydet:false});odakla(scanResults.querySelector('.page-line'));};
  });
- wrap.append(table);box.append(wrap);return box;
+ wrap.append(table);kaydirilabilir(wrap,'Site özeti tablosu');box.append(wrap);return box;
 }
 // Bir raporu (sunucu taraması, web sürümü, yer imi veya JSON dosyası) ekranda gösterir ve geçmişe kaydeder.
 // siteOzeti: çoklu sayfa taramasının tablosu üstte kalsın; kaydet=false: aynı raporu geçmişe ikinci kez yazma.
@@ -675,6 +780,8 @@ function sonRaporuSakla(report){
 }
 document.getElementById('scan-form').onsubmit=event=>{event.preventDefault();performScan(false);};
 demoButton.onclick=()=>performScan(true);
+// Bu düğme tarama başlayınca örnekle birlikte gizlenir: odak önce sonuç başlığına taşınır.
+document.getElementById('bos-demo').onclick=()=>{sonucaOdaklan();performScan(true);};
 demoFixedButton.onclick=()=>performScan(true,true);
 renderHistory();
 document.querySelectorAll('.rule-count').forEach(el=>el.textContent=Object.keys(explanations).length);

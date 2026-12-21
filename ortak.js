@@ -10,6 +10,15 @@ function codeExample(parent,bad,good){
  box.append(wrong,right);parent.append(box);
 }
 
+// Tablo dar ekranda taşıyorsa kutusu klavyeyle odaklanıp kaydırılabilir (WCAG 2.1.1); sığıyorsa fazladan sekme durağı olmaz.
+function kaydirilabilir(kap,etiket){
+ if(typeof ResizeObserver==='undefined')return;
+ new ResizeObserver(()=>{
+  if(kap.scrollWidth>kap.clientWidth){kap.tabIndex=0;kap.setAttribute('role','region');kap.setAttribute('aria-label',etiket);}
+  else ['tabindex','role','aria-label'].forEach(n=>kap.removeAttribute(n));
+ }).observe(kap);
+}
+
 // Dışarıdan gelen raporu (yer imi, JSON dosyası) doğrular ve yalnızca beklenen alanları kopyalar.
 // bilinen: kabul edilecek kural kimlikleri (verilmezse hepsi).
 function raporDogrula(veri,bilinen){

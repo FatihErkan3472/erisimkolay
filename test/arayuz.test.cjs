@@ -298,3 +298,88 @@ test('hareketi azalt: tarama ilerleme çizgisi donmuş halde görünmez',async t
  assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('scan-status'),'::after').display),'none');
  await page.context().close();
 });
+
+// Tasarım iyileştirmesi: adımlar bandı, boş sonuç örneği, bulgu kartı düzeni, tek parça kod bölümü.
+test('nasıl çalışır: üç adım görünür, baskıda gizli',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ for(const taban of [tam.adres,web.adres]){
+  const page=await sayfaAc(taban+'/index.html',1280,{reducedMotion:'reduce'});
+  const adimlar=page.locator('#nasil-calisir ol > li');
+  assert.equal(await adimlar.count(),3,taban);
+  assert.ok(await adimlar.first().locator('p:visible').count()===1,'birinci adımda tek açıklama görünmeli: '+taban);
+  await page.emulateMedia({media:'print'});
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('nasil-calisir')).display),'none');
+  await page.context().close();
+ }
+});
+
+test('boş sonuç alanı örnek bulgu gösterir, rapor gelince kaybolur',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await sayfaAc(tam.adres+'/',1280,{reducedMotion:'reduce'});
+ const bos=page.locator('#bos-durum');
+ assert.ok(await bos.isVisible());
+ assert.match(await bos.innerText(),/Örnek bulgu/);
+ assert.match(await bos.innerText(),/Sepete ekle, düğme/);
+ await page.emulateMedia({media:'print'});assert.equal(await bos.isVisible(),false,'baskıda örnek bulgu olmamalı');
+ await page.emulateMedia({media:'screen'});
+ await page.click('#bos-demo');
+ await page.waitForSelector('#scan-results article.finding',{timeout:60000});
+ assert.equal(await bos.isVisible(),false);
+ // Odak, kaybolan düğmeyle birlikte yitmemeli.
+ assert.notEqual(await page.evaluate(()=>document.activeElement.tagName),'BODY');
+ await page.context().close();
+});
+
+test('bulgu kartı: renkli başlık, metnin yanında görüntü, kalan yerler ayrıntıda',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await sayfaAc(tam.adres+'/',1280,{reducedMotion:'reduce'});
+ await page.click('#scan-demo');
+ await page.waitForSelector('#scan-results article.finding',{timeout:60000});
+ const olcu=await page.evaluate(()=>[...document.querySelectorAll('#scan-results article.finding')].map(a=>{
+  const bas=a.querySelector('.bulgu-bas'),img=a.querySelector('.bulgu-govde figure img'),metin=a.querySelector('.bulgu-metin').getBoundingClientRect();
+  return {id:a.id,renk:getComputedStyle(bas).backgroundColor,simge:!!bas.querySelector('svg[aria-hidden="true"]'),genis:img?img.naturalWidth:0,olcek:img?img.getBoundingClientRect().width/img.naturalWidth:1,yanYana:img?img.getBoundingClientRect().left>=metin.right:null,acikYer:a.querySelectorAll('.bulgu-govde .oge-yer').length};
+ }));
+ assert.ok(olcu.every(o=>o.simge&&o.renk!=='rgb(255, 255, 255)'&&o.renk!=='rgba(0, 0, 0, 0)'),JSON.stringify(olcu));
+ assert.ok(olcu.some(o=>o.yanYana===true)&&olcu.every(o=>!o.genis||o.yanYana===(o.genis<=520)),JSON.stringify(olcu));
+ assert.ok(olcu.every(o=>o.olcek>=0.75),'ekran görüntüsü okunmayacak kadar küçülmemeli: '+JSON.stringify(olcu));
+ assert.ok(olcu.every(o=>o.acikYer===1),'yalnızca ilk yer açık olmalı');
+ const diger=page.locator('#scan-results details.diger-yerler');
+ assert.ok(await diger.count()>=1);
+ assert.equal(await diger.first().evaluate(d=>d.open),false);
+ await page.context().close();
+});
+
+test('rapor ekranı kendi denetiminden geçer ve telefonda taşmaz',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ for(const genislik of [1280,375]){
+  const page=await sayfaAc(tam.adres+'/',genislik,{reducedMotion:'reduce'});
+  await page.click('#scan-demo');await page.waitForSelector('#scan-results article.finding',{timeout:60000});
+  await page.click('#run');await page.waitForSelector('#results article.finding',{timeout:30000});
+  await page.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth)<=genislik,'taşma '+genislik);
+  await page.addScriptTag({path:path.join(kok,'vendor/axe.min.js')});
+  const ihlaller=await page.evaluate(async()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}})).violations.map(v=>v.id+': '+v.nodes.slice(0,3).map(n=>n.target.join(' ')).join(', ')));
+  assert.deepEqual(ihlaller,[],String(genislik));
+  await page.context().close();
+ }
+});
+
+test('kod bölümü tek parça: boşken neye bakıldığını anlatır, sonuç gelince çekilir',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await sayfaAc(tam.adres+'/',1280,{reducedMotion:'reduce'});
+ assert.ok(await page.locator('.kod-bos').isVisible());
+ const fark=await page.evaluate(()=>{const k=document.getElementById('kod-alani').getBoundingClientRect(),s=document.querySelector('#kod-alani > section:last-child').getBoundingClientRect();return Math.abs(k.bottom-s.bottom);});
+ assert.ok(fark<=2,'sonuç sütunu kutunun altına kadar inmeli: '+fark);
+ await page.click('#run');await page.waitForSelector('#results article.finding',{timeout:30000});
+ assert.equal(await page.locator('.kod-bos').isVisible(),false);
+ await page.context().close();
+});
+
+test('üst bölüm ve adım animasyonları 5 saniye içinde biter (WCAG 2.2.2)',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await sayfaAc(tam.adres+'/');
+ await page.evaluate(()=>document.querySelectorAll('[data-belir]').forEach(e=>e.classList.add('gorundu')));
+ const uzun=await page.evaluate(()=>document.getAnimations().map(a=>({ad:a.animationName||a.transitionProperty,son:a.effect.getComputedTiming().endTime})).filter(a=>!(a.son<=5000)));
+ assert.deepEqual(uzun,[]);
+ await page.context().close();
+});

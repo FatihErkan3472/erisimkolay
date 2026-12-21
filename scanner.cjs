@@ -64,18 +64,33 @@ function taramaSinirliMi({blocked,loadTimedOut,textLength}){return blocked>0||lo
 // "Diğer sayfaları da tara" için sayfadaki bağlantılardan aynı sitedeki ilk birkaç sayfayı seçer.
 // Bağlantılar mutlak adres olmalı (a.href). Aynı köken (şema dahil), # kısmı atılmış, taranan sayfanın kendisi ve dosya bağlantıları hariç.
 const DOSYA_UZANTISI=/\.(pdf|jpe?g|png|gif|svg|webp|zip|rar|docx?|xlsx?|pptx?|mp4|mp3|webm)$/i;
-function baglantiSec(hrefler,tabanUrl,sinir=5){
+function baglantiSec(hrefler,tabanUrl,sinir=5,haric=[]){
  let taban;try{taban=new URL(tabanUrl);}catch{return [];}
+ const ayniSayfa=new Set([taban,...haric.map(h=>{try{return new URL(h);}catch{return null;}}).filter(Boolean)].map(u=>u.pathname+u.search));
  const secilen=[];
  for(const h of hrefler){
   if(secilen.length>=sinir)break;
   let u;try{u=new URL(h);}catch{continue;}
   if(!['http:','https:'].includes(u.protocol)||u.origin!==taban.origin)continue;
   u.hash='';
-  if(u.pathname+u.search===taban.pathname+taban.search||DOSYA_UZANTISI.test(u.pathname))continue;
+  if(ayniSayfa.has(u.pathname+u.search)||DOSYA_UZANTISI.test(u.pathname))continue;
   if(!secilen.includes(u.href))secilen.push(u.href);
  }
  return secilen;
+}
+// Sayfadaki ham href değerlerini son adrese (yönlendirmeden sonraki) göre çözer: tarayıcıdaki belge, Node
+// yönlendirmeyi kendisi izlediği için ilk istenen adreste kalır. İstenen adresin yolu da "aynı sayfa" sayılır.
+function siteBaglantilari(hamHrefler,sonUrl,istenenUrl){
+ const mutlak=hamHrefler.map(h=>{try{return new URL(String(h).trim(),sonUrl).href;}catch{return null;}}).filter(Boolean);
+ return baglantiSec(mutlak,sonUrl,5,istenenUrl?[istenenUrl]:[]);
+}
+// Node'un İngilizce bağlantı hatalarını kullanıcıya Türkçe açıklar.
+function agHatasi(e){
+ const kod=String(e?.code||'');
+ if(['ENETUNREACH','EHOSTUNREACH','ECONNREFUSED','ECONNRESET','ETIMEDOUT','EPIPE','ENETDOWN','ECONNABORTED'].includes(kod))return Error('Siteye bağlanılamadı. İnternet bağlantını kontrol et ve tekrar dene.');
+ if(/^(CERT_|ERR_TLS|ERR_SSL|UNABLE_TO_|DEPTH_ZERO|SELF_SIGNED)/.test(kod)||/certificate/i.test(e?.message||''))return Error('Sitenin güvenlik sertifikası geçersiz olduğu için bağlantı kurulamadı.');
+ if(['ENOTFOUND','EAI_AGAIN','ENODATA'].includes(kod))return Error('Adres bulunamadı veya internet bağlantısı yok. Adresi kontrol et.');
+ return e instanceof Error?e:Error(String(e));
 }
 async function download(value, budget, redirects=0) {
  if(redirects>5) throw Error('Çok fazla yönlendirme var.');
@@ -88,7 +103,7 @@ async function download(value, budget, redirects=0) {
    if([301,302,303,307,308].includes(res.statusCode)&&res.headers.location){res.resume();download(new URL(res.headers.location,url).href,budget,redirects+1).then(resolve,reject);return;}
    const chunks=[];let size=0;
    res.on('data',chunk=>{size+=chunk.length;budget.bytes+=chunk.length;if(size>12_000_000||budget.bytes>60_000_000){res.destroy(Error('Sayfa boyut sınırını aştı.'));return;}chunks.push(chunk);});
-   res.on('error',reject);
+   res.on('error',e=>reject(agHatasi(e)));
    res.on('end',async()=>{
     // Bazı sunucular "sıkıştırma istemiyorum" isteğini yok sayıp gzip/br gönderir; tarayıcıya açılmış halini veriyoruz.
     // Açılmış boyut da taramanın ortak bütçesinden düşülür (sıkıştırma bombasına karşı).
@@ -111,7 +126,7 @@ async function download(value, budget, redirects=0) {
     resolve({status:res.statusCode,headers:res.headers,body,url:url.href});
    });
   });
-  req.setTimeout(9000,()=>req.destroy(Error('Sayfa yanıtı zaman aşımına uğradı.')));req.on('error',reject);
+  req.setTimeout(9000,()=>req.destroy(Error('Sayfa yanıtı zaman aşımına uğradı.')));req.on('error',e=>reject(agHatasi(e)));
  });
 }
 // Playwright'ın kendi Chromium'u kuruluysa o, değilse bilgisayardaki Edge, o da yoksa Chrome kullanılır.
@@ -223,7 +238,7 @@ async function scan(value,{demo=false,fixed=false}={}) {
   await page.addScriptTag({path:path.join(__dirname,'vendor/axe.min.js')});
   const result=await page.evaluate(axeCalistir,rules);
   const sonUrl=demo?'':mainResponse?.url||target.href;
-  const baglantilar=demo?[]:baglantiSec(await page.$$eval('a[href]',as=>as.map(a=>a.href)).catch(()=>[]),sonUrl);
+  const baglantilar=demo?[]:siteBaglantilari(await page.$$eval('a[href]',as=>as.map(a=>a.getAttribute('href'))).catch(()=>[]),sonUrl,target.href);
   const pageInfo=await page.evaluate(()=>({title:document.title,textLength:document.body?.innerText.trim().length||0,elements:document.querySelectorAll('body *').length}));
   await ogeGoruntuleri(page,result.violations,deadline+5000);
   const quality={limited:taramaSinirliMi({blocked,loadTimedOut,textLength:pageInfo.textLength}),loadTimedOut,pageErrors,pageInfo};
@@ -261,4 +276,4 @@ async function scanHtml(html,{kurallar=rules,url='Katılımcı kodu'}={}){
  }finally{clearTimeout(timer);await context.close().catch(()=>{});}
 }
 async function kapat(){if(sharedBrowser){await sharedBrowser.close().catch(()=>{});sharedBrowser=null;}}
-module.exports={scan,scanHtml,parseTarget,publicIPv4,publicIPv6,publicAddress,taramaSinirliMi,baglantiSec,rules,DENEY_KURALLARI,kapat,tarayiciAc,kanallariKapat};
+module.exports={scan,scanHtml,parseTarget,publicIPv4,publicIPv6,publicAddress,taramaSinirliMi,baglantiSec,siteBaglantilari,agHatasi,rules,DENEY_KURALLARI,kapat,tarayiciAc,kanallariKapat};

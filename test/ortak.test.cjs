@@ -61,3 +61,12 @@ test('sayfalar sırayla taranır, hata diğerlerini durdurmaz',async()=>{
  const d=await sayfalariTara(['a','b'],async u=>{dur=true;return {url:u};},null,()=>dur);
  assert.equal(d.length,1);
 });
+
+test('kesilmiş öğe HTML\'i için yanlış tarif yapılmaz',()=>{
+ const {ogeTarifi}=require('../ortak.js');
+ assert.equal(ogeTarifi('<a href="/x" class="'+'a '.repeat(200)+'">'),'bağlantı');
+ assert.equal(ogeTarifi('<img class="lazy" src="data:image/svg+xml;base64,PHN2Zy'),'görsel');
+ assert.equal(ogeTarifi('<a href="/x" style="color:red;'),'bağlantı');
+ assert.equal(ogeTarifi('<button aria-label="Kapat" data-x="'+'x'.repeat(300)),'"Kapat" etiketli düğme');
+ assert.equal(ogeTarifi('<img src="k.jpg">'),'açıklaması olmayan görsel');
+});

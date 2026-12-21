@@ -94,7 +94,11 @@ function ogeTarifi(html){
  else if(etiket==='li')tur='liste öğesi';
  else if(['p','span','label','td','th'].includes(etiket))tur='metin';
  else tur='öğe';
- const govde=html.slice(m[0].length).replace(/<(script|style)\b[\s\S]*?(<\/\1\s*>|$)/gi,' ').replace(/<[^>]*>?/g,' ');
+ // axe uzun öğeleri yalnızca açılış etiketiyle, biz de 1800 karakterde keseriz: içerik bilinmiyorsa "yazısı olmayan" denmez.
+ const BOS_OGE=new Set(['img','input','area','br','hr','meta','link','source','track','wbr','embed','col','param','base']);
+ const etiketKesik=!m[0].endsWith('>');
+ const kapanisVar=new RegExp('</'+etiket+'\\s*>','i').test(html);
+ const govde=etiketKesik?'':html.slice(m[0].length).replace(/<(script|style)\b[\s\S]*?(<\/\1\s*>|$)/gi,' ').replace(/<[^>]*>?/g,' ');
  const adaylar=[
   [etiket==='input'||etiket==='textarea'?'':sadele(govde),'yazan'],
   [nitelik['aria-label'],'etiketli'],[nitelik.alt,'açıklamalı'],
@@ -102,6 +106,7 @@ function ogeTarifi(html){
  ];
  const bulunan=adaylar.find(([ad])=>ad);
  if(bulunan){const ad=bulunan[0].length>60?bulunan[0].slice(0,60)+'…':bulunan[0];return `"${ad}" ${bulunan[1]} ${tur}`;}
+ if(etiketKesik||(!BOS_OGE.has(etiket)&&!kapanisVar))return tur;
  if(tur==='düğme'||tur==='bağlantı')return 'yazısı olmayan '+tur;
  if(tur==='görsel')return 'açıklaması olmayan görsel';
  if(tur==='form alanı'||tur==='açılır liste')return 'etiketi olmayan '+tur;

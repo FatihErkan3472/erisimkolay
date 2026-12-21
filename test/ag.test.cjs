@@ -43,3 +43,18 @@ test('site içi bağlantılar seçilir',()=>{
  assert.deepEqual(baglantiSec(['::bozuk::'],t),[]);
  assert.equal(baglantiSec(Array.from({length:50},(_,i)=>t+'s'+i),t).length,5);
 });
+
+test('yönlendirmeli sitede göreli bağlantılar son adrese göre çözülür',()=>{
+ const {siteBaglantilari}=require('../scanner.cjs');
+ assert.deepEqual(siteBaglantilari(['/','/turlar','hakkimizda','https://www.site.com/blog','https://site.com/eski'],'https://www.site.com/tr/','https://site.com/'),
+  ['https://www.site.com/turlar','https://www.site.com/tr/hakkimizda','https://www.site.com/blog']);
+});
+
+test('bağlantı hataları Türkçe gösterilir',()=>{
+ const {agHatasi}=require('../scanner.cjs');
+ const h=(code,msg)=>agHatasi(Object.assign(Error(msg),{code})).message;
+ assert.match(h('ENETUNREACH','connect ENETUNREACH 1.2.3.4:443'),/Siteye bağlanılamadı/);
+ assert.match(h('ECONNREFUSED','connect ECONNREFUSED'),/Siteye bağlanılamadı/);
+ assert.match(h('CERT_HAS_EXPIRED','certificate has expired'),/sertifika/);
+ assert.equal(h(undefined,'Sayfa boyut sınırını aştı.'),'Sayfa boyut sınırını aştı.');
+});

@@ -99,3 +99,53 @@ test('kod kontrolü: tarif ve koda git',async t=>{
  assert.match(await page.locator('#results article.finding').first().getAttribute('id'),/^kod-bulgu-/);
  await page.context().close();
 });
+
+test('atlama bağlantısı adres formuna götürür',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await sayfaAc(tam.adres+'/');
+ const hedef=await page.locator('.skip-link').getAttribute('href');
+ assert.equal(await page.locator(hedef+' #site-url').count(),1,hedef);
+ await page.context().close();
+});
+
+// Sahte /api/scan ile çoklu sayfa akışı: Taranamadı satırı, geçmiş, odak, Durdur.
+function sahteRapor(url,baglantilar=[]){return {url,time:new Date().toISOString(),version:'4.10.3',rules:['image-alt','document-title'],violations:[{id:'image-alt',impact:'critical',help:'',description:'',helpUrl:'',nodes:[{target:['img'],html:'<img src="a.jpg">',failureSummary:''}]}],incomplete:[],passes:['document-title'],inapplicable:[],blocked:0,resourceIssues:[],quality:{limited:false,pageInfo:{textLength:500}},baglantilar};}
+async function sahteSite(page,gecikme=0){
+ await page.route('**/api/scan',async route=>{
+  const {url}=JSON.parse(route.request().postData());
+  if(url!=='ornek.com')await new Promise(r=>setTimeout(r,gecikme));
+  if(url==='https://ornek.com/b')return route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error:'Site HTTP 403 yanıtı verdi.'})});
+  const rapor=url==='ornek.com'?sahteRapor('https://ornek.com/',['https://ornek.com/a','https://ornek.com/b','https://ornek.com/c']):sahteRapor(url);
+  route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(rapor)});
+ });
+}
+test('çoklu sayfa: taranamayan satır, geçmiş ve odak korunur',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await sayfaAc(tam.adres+'/');
+ await page.evaluate(()=>localStorage.clear());
+ await sahteSite(page);
+ await page.fill('#site-url','ornek.com');await page.check('#cok-sayfa');await page.click('#scan-button');
+ await page.waitForSelector('.site-ozeti',{timeout:30000});
+ assert.equal(await page.locator('.site-ozeti tbody tr').count(),4);
+ assert.match(await page.locator('.site-ozeti').innerText(),/Taranamadı: Site HTTP 403/);
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('erisimkolay-gecmis-v1')).length),3);
+ await page.locator('.site-ozeti button').nth(1).focus();await page.keyboard.press('Enter');
+ assert.match(await page.locator('.page-line').innerText(),/ornek\.com\/a/);
+ assert.equal(await page.locator('.site-ozeti').count(),1);
+ assert.notEqual(await page.evaluate(()=>document.activeElement.tagName),'BODY');
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('erisimkolay-gecmis-v1')).length),3);
+ await page.context().close();
+});
+test('çoklu sayfa: Durdur kalanları atlar, odak kaybolmaz',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await sayfaAc(tam.adres+'/');
+ await sahteSite(page,1500);
+ await page.fill('#site-url','ornek.com');await page.check('#cok-sayfa');await page.click('#scan-button');
+ await page.waitForSelector('#cok-sayfa-durdur:visible',{timeout:30000});
+ await page.locator('#cok-sayfa-durdur').focus();await page.keyboard.press('Enter');
+ await page.waitForSelector('.site-ozeti',{timeout:30000});
+ assert.match(await page.locator('#scan-status').innerText(),/durduruldu/);
+ assert.ok(await page.locator('.site-ozeti tbody tr').count()<4);
+ assert.notEqual(await page.evaluate(()=>document.activeElement.tagName),'BODY');
+ await page.context().close();
+});

@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="stil.css">
 </head>
 <body>
-<a class="skip-link" href="#ana-icerik">Ana içeriğe geç</a>
+<a class="skip-link" href="#arama">Ana içeriğe geç</a>
 
 <header class="site-header">
   <div class="header-inner">
@@ -41,7 +41,7 @@
   </div>
 </header>
 
-<section class="intro-band" aria-labelledby="hero-title">
+<section class="intro-band" id="arama" aria-labelledby="hero-title">
   <div class="intro-inner">
     <div class="intro-copy">
       <h1 id="hero-title">Sitende erişilebilirlik hatası var mı?</h1>
@@ -537,11 +537,11 @@ async function sunucuIstegi(yol,govde){
 // "Diğer sayfaları da tara": ana sayfadaki site içi bağlantılardan en fazla 5 sayfa sırayla taranır.
 const durdurButton=document.getElementById('cok-sayfa-durdur');
 let siteDurdur=false;
-durdurButton.onclick=()=>{siteDurdur=true;durdurButton.disabled=true;durdurButton.textContent='Durduruluyor…';};
+durdurButton.onclick=()=>{siteDurdur=true;durdurButton.setAttribute('aria-disabled','true');durdurButton.textContent='Durduruluyor…';};
 async function siteyiTara(anaRapor){
  const adresler=anaRapor.baglantilar||[];
  if(!adresler.length){scanStatus.textContent+=' Sayfada aynı siteye ait başka bağlantı bulunamadı; yalnızca bu sayfa tarandı.';return;}
- siteDurdur=false;durdurButton.disabled=false;durdurButton.textContent='Durdur';durdurButton.hidden=false;
+ siteDurdur=false;durdurButton.removeAttribute('aria-disabled');durdurButton.textContent='Durdur';durdurButton.hidden=false;
  const toplam=adresler.length+1;
  try{
   const diger=await sayfalariTara(adresler,async url=>{const r=await sunucuIstegi('/api/scan',{url});saveHistory(r);renderHistory();return r;},
@@ -552,7 +552,12 @@ async function siteyiTara(anaRapor){
   const tarandi=sonuclar.filter(s=>s.rapor).length,hata=sonuclar.length-tarandi,atlanan=toplam-sonuclar.length;
   scanStatus.className='summary';
   scanStatus.textContent=`Site taraması ${atlanan?'durduruldu':'tamamlandı'}: ${tarandi} sayfa tarandı${hata?`, ${hata} sayfa taranamadı`:''}${atlanan?`, ${atlanan} sayfa atlandı`:''}. Her sayfanın raporunu site özeti tablosundan açabilirsin.`;
- }finally{durdurButton.hidden=true;}
+ }finally{
+  // Odak gizlenen Durdur düğmesindeyse kaybolmasın: site özeti başlığına taşınır.
+  const odakta=siteDurdur||document.activeElement===durdurButton;
+  durdurButton.hidden=true;
+  if(odakta)odakla(document.getElementById('site-ozeti-baslik')||document.getElementById('scan-title'));
+ }
 }
 function siteOzetiTablosu(sonuclar){
  const box=document.createElement('section');box.className='site-ozeti';box.setAttribute('aria-labelledby','site-ozeti-baslik');
@@ -567,7 +572,7 @@ function siteOzetiTablosu(sonuclar){
   addText(row,'td','%'+o.puan);addText(row,'td',String(s.rapor.violations.length));addText(row,'td',String(s.rapor.violations.reduce((t,v)=>t+v.nodes.length,0)));
   const td=row.insertCell();const b=addText(td,'button','Raporu göster','quiet');b.type='button';
   b.setAttribute('aria-label','Raporu göster: '+s.url);
-  b.onclick=()=>{raporuGoster(s.rapor,{siteOzeti:true,kaydet:false});document.getElementById('scan-results').querySelector('.page-line')?.scrollIntoView({block:'start'});};
+  b.onclick=()=>{raporuGoster(s.rapor,{siteOzeti:true,kaydet:false});odakla(scanResults.querySelector('.page-line'));};
  });
  wrap.append(table);box.append(wrap);return box;
 }
@@ -637,6 +642,8 @@ reportFile.onchange=async()=>{
 };
 // Tarama başlayınca sonuç bölümünü görünür yap (form sayfanın üstünde, sonuçlar altında).
 function sonucaKaydir(){document.getElementById('scan-section').scrollIntoView({block:'start'});}
+// Yeniden çizilen içerikte klavye odağı kaybolmasın diye odağı verilen öğeye taşır.
+function odakla(el){if(!el)return;el.tabIndex=-1;el.scrollIntoView({block:'start'});el.focus({preventScroll:true});}
 function sonucaOdaklan(){const h=document.getElementById('scan-title');h.tabIndex=-1;h.scrollIntoView();h.focus({preventScroll:true});}
 // Yer imi: bağlantının adresi bu sitenin kendi adresinden üretilir (web sürümü veya yerel tam sürüm).
 const bookmarklet=document.getElementById('bookmarklet');

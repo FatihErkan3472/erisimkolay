@@ -19,3 +19,16 @@ test('yalnızca genel IPv6 adresleri',()=>{
  for(const a of ['2606:4700:4700::1111','2a00:1450:4001:80e::200e','2620:fe::fe'])assert.ok(publicIPv6(a),a);
  for(const a of ['::1','::','fe80::1','fc00::1','fd12:3456::1','::ffff:127.0.0.1','::ffff:10.0.0.1','64:ff9b::a00:1','2001:db8::1','2002:c0a8:101::1','2001:0:4136:e378::1','ff02::1','3fff::1','10.0.0.1'])assert.ok(!publicIPv6(a),a);
 });
+
+test('sınırlı tarama yalnızca gerçek eksik yüklemede',()=>{
+ const {taramaSinirliMi}=require('../scanner.cjs');
+ assert.equal(taramaSinirliMi({blocked:0,loadTimedOut:false,textLength:4195}),false);
+ assert.equal(taramaSinirliMi({blocked:2,loadTimedOut:false,textLength:4195}),true);
+ assert.equal(taramaSinirliMi({blocked:0,loadTimedOut:true,textLength:4195}),true);
+ assert.equal(taramaSinirliMi({blocked:0,loadTimedOut:false,textLength:10}),true);
+});
+
+test('çözülemeyen adres Türkçe hata verir',async()=>{
+ const {scan}=require('../scanner.cjs');
+ await assert.rejects(scan('bu-alan-adi-yok-erisimkolay.invalid'),/Adres bulunamadı veya internet bağlantısı yok/);
+});

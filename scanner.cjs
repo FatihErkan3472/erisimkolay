@@ -52,10 +52,15 @@ function parseTarget(value) {
 async function publicAddress(hostname) {
  const name=hostname.replace(/^\[|\]$/g,'');
  if(net.isIP(name)) { if(!publicIP(name)) throw Error('Yerel, özel veya desteklenmeyen ağ adresi engellendi.'); return {address:name,family:net.isIP(name)}; }
- const addresses = await dns.lookup(name,{all:true});
+ let addresses;
+ try{addresses=await dns.lookup(name,{all:true});}
+ catch(e){if(['ENOTFOUND','EAI_AGAIN','ENODATA'].includes(e.code))throw Error('Adres bulunamadı veya internet bağlantısı yok. Adresi kontrol et.');throw e;}
  if(!addresses.length || addresses.some(a=>!publicIP(a.address))) throw Error('Özel ağ adresine erişim engellendi.');
  return addresses.find(a=>a.family===4) || addresses[0];
 }
+// Tarama yalnızca sayfa gerçekten eksik yüklendiyse "sınırlı" sayılır. Sayfanın kendi JavaScript hataları ve
+// bu sürümün bilerek atladığı GET dışı / video-ses istekleri normal ziyaretçinin gördüğünü değiştirmez.
+function taramaSinirliMi({blocked,loadTimedOut,textLength}){return blocked>0||loadTimedOut||textLength<20;}
 async function download(value, budget, redirects=0) {
  if(redirects>5) throw Error('Çok fazla yönlendirme var.');
  if(Date.now()>budget.deadline || ++budget.requests>200) throw Error('Tarama kaynak sınırına ulaştı.');
@@ -175,7 +180,7 @@ async function scan(value,{demo=false,fixed=false}={}) {
   await context.route('**/*',async route=>{
    try {
     const request=route.request();
-    if(request.method()!=='GET'||request.resourceType()==='media'){note(request,request.method()!=='GET'?'Bu sürüm yalnızca GET isteklerini yükler.':'Video/ses dosyası kaynak sınırı nedeniyle atlandı.');await route.abort();return;}
+    if(request.method()!=='GET'||request.resourceType()==='media'){note(request,request.method()!=='GET'?'Bu sürüm yalnızca GET isteklerini yükler.':'Video/ses dosyası kaynak sınırı nedeniyle atlandı.',false);await route.abort();return;}
     const data=await download(request.url(),budget);
     if(request.isNavigationRequest()&&request.frame()===request.frame().page().mainFrame())mainResponse=data;
     if(data.status>=400)note(request,`Sitenin sunucusu HTTP ${data.status} yanıtı verdi (normal ziyaretçide de yüklenmez).`,false);
@@ -203,7 +208,7 @@ async function scan(value,{demo=false,fixed=false}={}) {
   const result=await page.evaluate(axeCalistir,rules);
   const pageInfo=await page.evaluate(()=>({title:document.title,textLength:document.body?.innerText.trim().length||0,elements:document.querySelectorAll('body *').length}));
   await ogeGoruntuleri(page,result.violations,deadline+5000);
-  const quality={limited:blocked>0||loadTimedOut||pageErrors.length>0||pageInfo.textLength<20,loadTimedOut,pageErrors,pageInfo};
+  const quality={limited:taramaSinirliMi({blocked,loadTimedOut,textLength:pageInfo.textLength}),loadTimedOut,pageErrors,pageInfo};
   return {url:demo?'Yerleşik deneme sayfası':mainResponse?.url||target.href,variant:demo?(fixed?'düzeltilmiş':'hatalı'):undefined,time:new Date().toISOString(),rules,blocked,resourceIssues,quality,...result};
  } finally {clearTimeout(timer);await context.close().catch(()=>{});await browser.close();}
 }
@@ -238,4 +243,4 @@ async function scanHtml(html,{kurallar=rules,url='Katılımcı kodu'}={}){
  }finally{clearTimeout(timer);await context.close().catch(()=>{});}
 }
 async function kapat(){if(sharedBrowser){await sharedBrowser.close().catch(()=>{});sharedBrowser=null;}}
-module.exports={scan,scanHtml,parseTarget,publicIPv4,publicIPv6,publicAddress,rules,DENEY_KURALLARI,kapat,tarayiciAc,kanallariKapat};
+module.exports={scan,scanHtml,parseTarget,publicIPv4,publicIPv6,publicAddress,taramaSinirliMi,rules,DENEY_KURALLARI,kapat,tarayiciAc,kanallariKapat};

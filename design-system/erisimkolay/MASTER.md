@@ -3,27 +3,32 @@
 Synthesized from `anthropics/skills` (`frontend-design`) and `nextlevelbuilder/ui-ux-pro-max-skill` (`Accessible & Ethical` + `Accessibility First`).
 
 ## Aesthetic Direction
-- **Identity:** Turkish civic/engineering accessibility workbench — calm, precise, authoritative, print-ready.
-- **Anti-patterns eliminated:** Dark teal-indigo gradient hero, decorative blur bubbles, single-phrase gradient headline highlight, ALL-CAPS badges, pastel emoji SaaS feature cards, negative-margin floating boxes, pill-shaped gradient buttons, unprompted entrance animations, middle-dot meta chains, and `→` link arrows.
+- **Identity (since 2026-12-22, user decision):** dark "technology product" look for a Turkish accessibility checker — calm, precise, one cyan accent, print stays white.
+- **Allowed now:** dark hero with a faint grid and a single soft accent glow; one accent-coloured word in the headline (solid colour, not gradient); scroll-reveal and count-up motion — only via `hareket.js`, always disabled under `prefers-reduced-motion` and absent without JavaScript.
+- **Still avoided:** gradient text, decorative blur bubbles, stacked glass cards, ALL-CAPS badges, emoji feature cards, pill-shaped gradient buttons, transparent borders (Windows high-contrast mode needs real borders).
 
-## Color Tokens (WCAG AA/AAA Verified)
-| Role | Hex | CSS Variable | Notes |
-|------|-----|--------------|-------|
-| Canvas | `#F5F7FA` | `--bg` | Cool light neutral |
-| Surface | `#FFFFFF` | `--surface` | Working panels and cards |
-| Subtle Surface | `#EEF2F6` | `--surface-subtle` | Table headers, status wells |
-| Code Surface | `#0F172A` | `--surface-code` | HTML editor |
-| Primary Ink | `#0F172A` | `--ink` | > 16:1 on white |
-| Secondary Ink | `#334155` | `--ink-secondary` | > 10:1 on white |
-| Muted Ink | `#475569` | `--ink-muted` | > 7.5:1 on white (AAA) |
-| Brand Navy | `#0D2D4D` | `--brand` | Headings, brand mark |
-| Interactive Accent | `#0B57D0` | `--accent` | Primary CTA & links (6.5:1 on white) |
-| Accent Hover | `#0842A0` | `--accent-hover` | > 8.5:1 on white |
-| Critical | `#991B1B` / `#FEF2F2` | `--crit` / `--crit-bg` | Border `#DC2626` |
-| Serious | `#9A3412` / `#FFF7ED` | `--ser` / `--ser-bg` | Border `#EA580C` |
-| Moderate | `#854D0E` / `#FEFCE8` | `--mod` / `--mod-bg` | Border `#CA8A04` |
-| Minor | `#1E40AF` / `#EFF6FF` | `--min` / `--min-bg` | Border `#2563EB` |
-| Pass / OK | `#166534` / `#F0FDF4` | `--ok` / `--ok-bg` | Border `#16A34A` |
+## Color Tokens (dark theme, contrast measured on the worst surface `#1A2440`)
+| Role | Hex | CSS Variable | Contrast |
+|------|-----|--------------|----------|
+| Canvas | `#0B1020` | `--bg` | |
+| Surface | `#121A2E` | `--surface` | |
+| Subtle surface | `#1A2440` | `--surface-subtle` | |
+| Code surface | `#070B16` | `--surface-code` | |
+| Decorative line | `#26324D` | `--border` | |
+| Field border | `#5A6B90` | `--border-strong` | 3.25:1 (SC 1.4.11) |
+| Primary ink | `#E8EDF7` | `--ink` | 13.05:1 |
+| Secondary ink | `#C3CBE0` | `--ink-secondary` | 9.44:1 |
+| Muted ink | `#9AA6C2` | `--ink-muted` | 6.28:1 |
+| Headings | `#F1F5FD` | `--brand` | |
+| Accent / focus ring | `#4CC9F0` | `--accent` | 7.97:1; text on accent `#04111F` 9.88:1 |
+| Links | `#7FD6F5` | `--link` | 9.37:1 |
+| Critical | `#FF8F8F` on `#2A1418` | `--crit` / `--crit-bg` | 7.9:1 |
+| Serious | `#FFB37A` on `#2A1B10` | `--ser` / `--ser-bg` | 9.49:1 |
+| Moderate | `#F2D36B` on `#262010` | `--mod` / `--mod-bg` | 11.03:1 |
+| Minor | `#9CBCFF` on `#121E3A` | `--min` / `--min-bg` | 8.68:1 |
+| Pass | `#6EE7A0` on `#0F2419` | `--ok` / `--ok-bg` | 10.57:1 |
+
+Print (`@media print`) restores the previous light palette on `:root`, so every component prints dark-on-white.
 
 ## Typography
 - **UI & Body:** `Atkinson Hyperlegible Next` (400, 500, 600, 700, full Turkish `latin-ext`), fallback `"Segoe UI", system-ui, sans-serif`.

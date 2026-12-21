@@ -1781,6 +1781,28 @@ footer {
 }
 
 /* Harekete duyarlı kullanıcı tercihi */
+/* Radyo ve onay kutuları koyu temaya uyar */
+input[type="radio"],
+input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+/* Telefonda menü üç satıra çıkıyor: yapışkan kalırsa ekranın üçte birini kaplar ve odağı örter (WCAG 2.4.11) */
+@media (max-width: 720px) {
+  .site-header {
+    position: static;
+  }
+
+  html {
+    scroll-padding-top: 20px;
+  }
+
+  .ust-etiket {
+    font-size: 12px !important;
+    border-radius: 12px;
+  }
+}
+
 /* Kaydırınca belirme (yalnızca JS çalışıyorsa; aksi halde içerik hep görünür) */
 html.js-hareket [data-belir] {
   transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);

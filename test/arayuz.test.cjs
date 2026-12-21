@@ -260,3 +260,12 @@ test('puan sayacı doğru değerde biter, bölümler kaydırınca belirir',async
  await page.waitForFunction(()=>getComputedStyle(document.getElementById('kod-alani')).opacity==='1');
  await page.context().close();
 });
+
+test('320px: üç sayfada yatay taşma yok',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ for(const sayfa of ['index.html','rehber.html','elle-kontrol.html']){
+  const page=await sayfaAc(tam.adres+'/'+sayfa,320);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth)<=320,sayfa);
+  await page.context().close();
+ }
+});

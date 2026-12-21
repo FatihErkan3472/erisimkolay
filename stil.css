@@ -811,6 +811,7 @@ button.card:disabled {
 
 /* Bulgu kartları */
 .finding {
+  scroll-margin-top: calc(var(--header-h) + 16px);
   border: 1px solid var(--border);
   border-left: 4px solid var(--border-strong);
   border-radius: var(--radius-lg);
@@ -1622,5 +1623,84 @@ footer {
 
   .loading::before {
     display: none;
+  }
+}
+
+/* Rapor özeti: önce düzeltilecekler ve etkilenen gruplar */
+.ozet {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 18px 28px;
+  margin: 14px 0 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+
+.ozet h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: var(--brand);
+}
+
+.ozet ol,
+.ozet ul {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.ozet li {
+  margin: 5px 0;
+}
+
+.ozet p {
+  margin: 0;
+}
+
+/* Bulgudaki her sorunlu yer */
+.oge-yer {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.finding .oge-tarif {
+  margin: 0 0 8px;
+}
+
+.oge-yer > button {
+  margin-top: 4px;
+}
+
+.secici {
+  word-break: break-all;
+}
+
+.site-ozeti {
+  margin: 10px 0 22px;
+}
+
+.site-ozeti h3 {
+  margin: 0 0 8px;
+  color: var(--brand);
+}
+
+.site-ozeti td {
+  word-break: break-word;
+}
+
+#cok-sayfa-durdur {
+  margin-bottom: 10px;
+}
+
+#cok-sayfa-durdur[hidden] {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .ozet {
+    grid-template-columns: 1fr;
   }
 }

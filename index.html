@@ -88,6 +88,7 @@
       </div>
     </div>
 
+    <button type="button" id="cok-sayfa-durdur" class="danger" hidden>Durdur</button>
     <p id="scan-status" role="status">Site taraması için BASLAT.cmd dosyasını çalıştırıp http://erisimkolay.localhost adresini aç.</p>
     <div id="scan-results"></div>
 
@@ -367,6 +368,7 @@ function sortedViolations(report){return [...report.violations].sort((a,b)=>(imp
 function renderFinding(parent,item,{maxNodes=5,kod=false}={}){
  const [title,why,fix,bad,good,wcag]=explanations[item.id]||[item.help,'Bu bulgu elle incelenmeli.','Teknik kural açıklamasını kontrol et.'];
  const article=document.createElement('article');article.className='finding impact-'+(item.impact||'none');
+ article.id=(kod?'kod-bulgu-':'bulgu-')+item.id;
  addText(article,'h3',title);
  const badges=document.createElement('p');badges.className='badges';addText(badges,'span',`Önem: ${impacts[item.impact]||'Belirtilmemiş'}`,'badge '+(item.impact||''));addText(badges,'span',`${item.nodes.length} öğe`,'badge');article.append(badges);
  if(wcag)addText(article,'p',wcag,'wcag');
@@ -374,13 +376,19 @@ function renderFinding(parent,item,{maxNodes=5,kod=false}={}){
  const pWhy=addText(article,'p','');addText(pWhy,'span','Neden önemli? ','lbl');pWhy.append(why);
  const pFix=addText(article,'p','');addText(pFix,'span','Nasıl düzeltilir? ','lbl');pFix.append(fix);
  if(bad&&good)codeExample(article,bad,good);
+ // Her sorunlu yer önce insan diliyle ("yazısı olmayan düğme") ve görüntüsüyle; seçici ve kod "teknik ayrıntı"da.
  item.nodes.slice(0,maxNodes).forEach(node=>{
+  const yer=document.createElement('div');yer.className='oge-yer';
+  const tarif=addText(yer,'p','','oge-tarif');
+  if(node.satir)tarif.append(`Satır ${node.satir}: `);
+  addText(tarif,'strong',ogeTarifi(node.html));
+  if(node.gorsel){const fig=document.createElement('figure');fig.className='oge-gorsel';const img=document.createElement('img');img.src=node.gorsel;img.alt='Sorunlu öğenin sayfadaki görüntüsü; öğe kırmızı çerçeveyle işaretli.';fig.append(img);addText(fig,'figcaption','Öğenin sayfadaki yeri (kırmızı çerçeve)','muted');yer.append(fig);}
+  if(kod&&node.satir){const git=addText(yer,'button',`Satır ${node.satir}: koda git`,'quiet');git.type='button';git.onclick=()=>satiraGit(node.satir);}
   const details=document.createElement('details');
-  addText(details,'summary',(node.satir?`Satır ${node.satir} — `:'')+'İlgili öğe: '+node.target.join(' > '));
+  addText(details,'summary','Teknik ayrıntı (kod ve seçici)');
+  addText(details,'p','Seçici: '+node.target.join(' > '),'muted secici');
   addText(details,'code',node.html);
-  if(node.gorsel){const fig=document.createElement('figure');fig.className='oge-gorsel';const img=document.createElement('img');img.src=node.gorsel;img.alt='Sorunlu öğenin sayfadaki görüntüsü; öğe kırmızı çerçeveyle işaretli.';img.loading='lazy';fig.append(img);addText(fig,'figcaption','Öğenin sayfadaki yeri (kırmızı çerçeve)','muted');details.append(fig);}
-  if(kod&&node.satir){const git=addText(details,'button',`Satır ${node.satir}: koda git`,'quiet');git.type='button';git.onclick=()=>satiraGit(node.satir);}
-  article.append(details);
+  yer.append(details);article.append(yer);
  });
  if(item.nodes.length>maxNodes)addText(article,'p',`${item.nodes.length-maxNodes} öğe daha var.`,'muted');
  if(explanations[item.id]){const more=addText(article,'p','','muted');const a=addText(more,'a','Kural rehberinde incele');a.href='rehber.html#'+item.id;}
@@ -389,10 +397,7 @@ function renderFinding(parent,item,{maxNodes=5,kod=false}={}){
 function summaryCards(report,parent=scanResults){
  const totals={critical:0,serious:0,moderate:0,minor:0};
  report.violations.forEach(v=>{if(v.impact in totals)totals[v.impact]+=v.nodes.length;});
- const has=(list,id)=>list.some(x=>(x.id||x)===id);
- const applicable=report.rules.filter(id=>has(report.violations,id)||has(report.passes,id)||has(report.incomplete,id));
- const clean=applicable.filter(id=>!has(report.violations,id)).length;
- const pct=applicable.length?Math.round(clean/applicable.length*100):100;
+ const {puan:pct,uygulanabilen,sorunsuz:clean}=raporOzeti(report);const applicable={length:uygulanabilen};
  const overview=document.createElement('div');overview.className='overview';
  const ring=document.createElement('div');ring.className='ring';ring.style.setProperty('--p',pct);ring.setAttribute('role','img');ring.setAttribute('aria-label',`Uygulanabilen ${applicable.length} kuraldan ${clean} tanesinde sorun yok (yüzde ${pct})`);
  const inner=document.createElement('div');const t=addText(inner,'p','');t.style.margin='0';addText(t,'strong',`%${pct}`);addText(t,'span',`${clean}/${applicable.length} kural sorunsuz`);ring.append(inner);
@@ -410,6 +415,24 @@ function summaryCards(report,parent=scanResults){
   box.append(card);
  });
  overview.append(ring,box);parent.append(overview,note);
+}
+// Rapor başı: önce düzeltilecek 3 sorun ve etkilenen gruplar (sunumda ilk bakılacak yer).
+function ozetBolumu(report,parent=scanResults){
+ const o=raporOzeti(report);
+ const box=document.createElement('section');box.className='ozet';box.setAttribute('aria-label','Rapor özeti');
+ if(!report.violations.length){
+  addText(box,'h3','Otomatik kontrollerde sorun bulunmadı');
+  const p=addText(box,'p','Bu, sitenin tamamen erişilebilir olduğu anlamına gelmez. Otomatik kontrol edilemeyen maddeler için ');
+  const a=addText(p,'a','elle kontrol listesini');a.href='elle-kontrol.html';p.append(' kullan.');
+  parent.append(box);return;
+ }
+ const sol=document.createElement('div');addText(sol,'h3','Önce bunları düzelt');
+ const ol=document.createElement('ol');
+ o.oncelikli.forEach(x=>{const li=document.createElement('li');const a=addText(li,'a',explanations[x.id]?.[0]||x.id);a.href='#bulgu-'+x.id;li.append(` — ${x.adet} yerde${impacts[x.impact]?` (${impacts[x.impact].toLocaleLowerCase('tr')} önem)`:''}`);ol.append(li);});
+ sol.append(ol);
+ const sag=document.createElement('div');addText(sag,'h3','Kimler etkileniyor');
+ const ul=document.createElement('ul');o.etkilenen.forEach(e=>addText(ul,'li',`${e.ad} — ${e.sorun} sorun`));sag.append(ul);
+ box.append(sol,sag);parent.append(box);
 }
 function ruleTable(report){
  const section=document.createElement('details');addText(section,'summary',`Çalıştırılan ${report.rules.length} kuralın durumu`);
@@ -489,24 +512,72 @@ async function performScan(demo,fixed=false){
   scanStatus.replaceChildren('Adres yazarak tarama bilgisayara kurulan sürümde çalışır. ',zip,' ya da açık olduğun sayfayı ',bag('yer imiyle','#yer-imi'),' tara.');
   return;
  }
- lastReport=null;downloadButton.disabled=true;printButton.disabled=true;taramaDugmeleri(true);scanResults.replaceChildren();scanStatus.className='loading';scanStatus.textContent='Sayfa açılıyor ve kontroller çalıştırılıyor. Yaklaşık 10–45 saniye sürebilir…';
- const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),55000);
+ siteOzetiDugum=null;lastReport=null;downloadButton.disabled=true;printButton.disabled=true;taramaDugmeleri(true);scanResults.replaceChildren();scanStatus.className='loading';scanStatus.textContent='Sayfa açılıyor ve kontroller çalıştırılıyor. Yaklaşık 10–45 saniye sürebilir…';
  try{
   let report;
-  if(sunucuVar){
-   const response=await fetch(demo?'/api/demo':'/api/scan',{method:'POST',headers:{'Content-Type':'application/json','X-Erisim-Token':serverToken},body:JSON.stringify({url:document.getElementById('site-url').value,fixed}),signal:controller.signal});
-   report=await response.json();if(!response.ok)throw Error(report.error||'Kontrol tamamlanamadı.');
-  }else{
+  if(sunucuVar)report=await sunucuIstegi(demo?'/api/demo':'/api/scan',{url:document.getElementById('site-url').value,fixed});
+  else{
    report=await tarayiciTarama.tara(fixed?ornekler.fixedFixture:ornekler.fixture,kuralListesi);
    report.url='Yerleşik deneme sayfası';report.variant=fixed?'düzeltilmiş':'hatalı';
   }
   raporuGoster(report);
- }catch(error){scanStatus.className='notice';scanStatus.textContent=error.name==='AbortError'?'Tarama zaman aşımına uğradı. Daha sonra tekrar dene.':'Kontrol tamamlanamadı: '+error.message;}
- finally{clearTimeout(timeout);taramaDugmeleri(false);}
+  if(sunucuVar&&!demo&&document.getElementById('cok-sayfa').checked)await siteyiTara(report);
+ }catch(error){scanStatus.className='notice';scanStatus.textContent='Kontrol tamamlanamadı: '+error.message;}
+ finally{taramaDugmeleri(false);}
+}
+async function sunucuIstegi(yol,govde){
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),55000);
+ try{
+  const response=await fetch(yol,{method:'POST',headers:{'Content-Type':'application/json','X-Erisim-Token':serverToken},body:JSON.stringify(govde),signal:controller.signal});
+  const veri=await response.json();if(!response.ok)throw Error(veri.error||'Kontrol tamamlanamadı.');
+  return veri;
+ }catch(e){if(e.name==='AbortError')throw Error('Tarama zaman aşımına uğradı. Daha sonra tekrar dene.');throw e;}
+ finally{clearTimeout(timeout);}
+}
+// "Diğer sayfaları da tara": ana sayfadaki site içi bağlantılardan en fazla 5 sayfa sırayla taranır.
+const durdurButton=document.getElementById('cok-sayfa-durdur');
+let siteDurdur=false;
+durdurButton.onclick=()=>{siteDurdur=true;durdurButton.disabled=true;durdurButton.textContent='Durduruluyor…';};
+async function siteyiTara(anaRapor){
+ const adresler=anaRapor.baglantilar||[];
+ if(!adresler.length){scanStatus.textContent+=' Sayfada aynı siteye ait başka bağlantı bulunamadı; yalnızca bu sayfa tarandı.';return;}
+ siteDurdur=false;durdurButton.disabled=false;durdurButton.textContent='Durdur';durdurButton.hidden=false;
+ const toplam=adresler.length+1;
+ try{
+  const diger=await sayfalariTara(adresler,async url=>{const r=await sunucuIstegi('/api/scan',{url});saveHistory(r);renderHistory();return r;},
+   (sira,n,url)=>{scanStatus.className='loading';scanStatus.textContent=`Sayfa ${sira+1}/${toplam} taranıyor: ${url}`;},()=>siteDurdur);
+  const sonuclar=[{url:anaRapor.url,rapor:anaRapor},...diger];
+  siteOzetiDugum=siteOzetiTablosu(sonuclar);
+  raporuGoster(anaRapor,{siteOzeti:true,kaydet:false});
+  const tarandi=sonuclar.filter(s=>s.rapor).length,hata=sonuclar.length-tarandi,atlanan=toplam-sonuclar.length;
+  scanStatus.className='summary';
+  scanStatus.textContent=`Site taraması ${atlanan?'durduruldu':'tamamlandı'}: ${tarandi} sayfa tarandı${hata?`, ${hata} sayfa taranamadı`:''}${atlanan?`, ${atlanan} sayfa atlandı`:''}. Her sayfanın raporunu site özeti tablosundan açabilirsin.`;
+ }finally{durdurButton.hidden=true;}
+}
+function siteOzetiTablosu(sonuclar){
+ const box=document.createElement('section');box.className='site-ozeti';box.setAttribute('aria-labelledby','site-ozeti-baslik');
+ const h=addText(box,'h3',`Site özeti (${sonuclar.length} sayfa)`);h.id='site-ozeti-baslik';
+ const wrap=document.createElement('div');wrap.className='table-wrap';
+ const table=document.createElement('table');const head=table.createTHead().insertRow();['Sayfa','Puan','Sorun türü','Sorunlu yer','Rapor'].forEach(t=>addText(head,'th',t));
+ const body=table.createTBody();
+ sonuclar.forEach(s=>{
+  const row=body.insertRow();addText(row,'td',s.url);
+  if(!s.rapor){const td=addText(row,'td','Taranamadı: '+s.hata,'st-fail');td.colSpan=4;return;}
+  const o=raporOzeti(s.rapor);
+  addText(row,'td','%'+o.puan);addText(row,'td',String(s.rapor.violations.length));addText(row,'td',String(s.rapor.violations.reduce((t,v)=>t+v.nodes.length,0)));
+  const td=row.insertCell();const b=addText(td,'button','Raporu göster','quiet');b.type='button';
+  b.setAttribute('aria-label','Raporu göster: '+s.url);
+  b.onclick=()=>{raporuGoster(s.rapor,{siteOzeti:true,kaydet:false});document.getElementById('scan-results').querySelector('.page-line')?.scrollIntoView({block:'start'});};
+ });
+ wrap.append(table);box.append(wrap);return box;
 }
 // Bir raporu (sunucu taraması, web sürümü, yer imi veya JSON dosyası) ekranda gösterir ve geçmişe kaydeder.
-function raporuGoster(report){
+// siteOzeti: çoklu sayfa taramasının tablosu üstte kalsın; kaydet=false: aynı raporu geçmişe ikinci kez yazma.
+let siteOzetiDugum=null;
+function raporuGoster(report,{siteOzeti=false,kaydet=true}={}){
+ if(!siteOzeti)siteOzetiDugum=null;
  scanResults.replaceChildren();
+ if(siteOzetiDugum)scanResults.append(siteOzetiDugum);
  lastReport=report;downloadButton.disabled=false;printButton.disabled=false;
  const kaynakAdi={'yer-imi':' | Yer imiyle kendi tarayıcında','dosya':' | Dosyadan yüklendi'}[report.kaynak]||'';
  document.getElementById('report-meta').textContent=`İncelenen sayfa: ${report.url} | Tarih: ${new Date(report.time).toLocaleString('tr-TR')} | Motor: axe-core ${report.version}${kaynakAdi}`;
@@ -515,9 +586,10 @@ function raporuGoster(report){
  scanStatus.className=limited?'notice':'summary';
  scanStatus.textContent=(limited?'Tarama eksik veya sınırlı — sonuçlar kesin değildir. ':'Seçili kontroller tamamlandı: ')+`${report.violations.length} sorun türü, ${count} öğe, ${report.incomplete.length} kuralda elle inceleme (axe-core ${report.version}).`;
  addText(scanResults,'p','İncelenen sayfa: '+report.url+(report.variant?` (${report.variant})`:''),'page-line');
+ ozetBolumu(report);
  summaryCards(report);
- const previous=saveHistory(report);renderHistory();sonRaporuSakla(report);
- if(previous)comparison(previous,report);
+ sonRaporuSakla(report);
+ if(kaydet){const previous=saveHistory(report);renderHistory();if(previous)comparison(previous,report);}
  if(!report.violations.length)addText(scanResults,'p',limited?'Yüklenen içerikte ihlal bulunmadı; ancak tarama sınırlı kaldığı için bu sonuç temiz rapor olarak kullanılamaz.':'Seçili kurallarda kesin ihlal bulunmadı. Elle inceleme sonuçlarını ve tarama sınırlarını da değerlendir.');
  sortedViolations(report).forEach(item=>renderFinding(scanResults,item,{maxNodes:5}));
  ruleTable(report);

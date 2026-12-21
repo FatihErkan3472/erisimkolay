@@ -67,3 +67,35 @@ test('mobil 375px: yatay taşma yok',async t=>{
   await page.context().close();
  }
 });
+
+test('demo raporu: özet, etkilenenler ve insan diliyle tarif',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await sayfaAc(tam.adres+'/');
+ await page.click('#scan-demo');
+ await page.waitForSelector('#scan-results article.finding',{timeout:60000});
+ const ozet=page.locator('#scan-results .ozet');
+ assert.match(await ozet.innerText(),/Önce bunları düzelt/);
+ const maddeler=ozet.locator('ol > li');
+ assert.equal(await maddeler.count(),3);
+ const hedef=await maddeler.first().locator('a').getAttribute('href');
+ assert.match(hedef,/^#bulgu-/);
+ assert.equal(await page.locator(hedef).count(),1,hedef+' bulunamadı');
+ assert.match(await ozet.innerText(),/Kimler etkileniyor/);
+ assert.ok(await ozet.locator('ul > li').count()>=1);
+ const tarifler=await page.locator('#scan-results .oge-tarif').allInnerTexts();
+ assert.ok(tarifler.some(x=>/"Kabul ediyorum" yazan|yazısı olmayan düğme/.test(x)),tarifler.join(' | '));
+ assert.ok(tarifler.every(x=>!/data-ek-satir|:nth-child/.test(x)));
+ assert.ok(await page.locator('#scan-results figure.oge-gorsel img').first().isVisible(),'ekran görüntüsü görünmüyor');
+ await page.context().close();
+});
+
+test('kod kontrolü: tarif ve koda git',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await sayfaAc(tam.adres+'/');
+ await page.click('#run');
+ await page.waitForSelector('#results article.finding',{timeout:30000});
+ assert.match((await page.locator('#results .oge-tarif').allInnerTexts()).join(' '),/Satır \d+/);
+ assert.ok(await page.locator('#results button',{hasText:'koda git'}).first().isVisible());
+ assert.match(await page.locator('#results article.finding').first().getAttribute('id'),/^kod-bulgu-/);
+ await page.context().close();
+});

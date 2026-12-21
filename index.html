@@ -32,7 +32,7 @@
       <span class="brand-version">v0.9</span>
     </a>
     <nav class="topnav" aria-label="Ana menü">
-      <a href="#scan-section" aria-current="page">Tarama</a>
+      <a href="index.html" aria-current="page">Tarama</a>
       <a href="#kod-alani">Kodunu dene</a>
       <a href="rehber.html">Kural rehberi</a>
       <a href="elle-kontrol.html">Elle kontrol</a>
@@ -44,27 +44,25 @@
 <section class="intro-band" aria-labelledby="hero-title">
   <div class="intro-inner">
     <div class="intro-copy">
-      <h1 id="hero-title">Hataları gör, nedenini anla.</h1>
-      <p>Web sayfalarındaki erişilebilirlik sorunlarını gerçek tarayıcı motoruyla bulur; her bulguyu Türkçe açıklama, hatalı ve doğru kod örnekleri ve Bakanlık kontrol listesi karşılığıyla gösterir.</p>
+      <h1 id="hero-title">Sitende erişilebilirlik hatası var mı?</h1>
+      <p>Sitenin adresini yaz ve Tara'ya bas. Engelli ziyaretçileri zorlayan hataları, sayfada nerede olduklarını ve nasıl düzeltileceklerini Türkçe olarak gösterir.</p>
     </div>
-    <dl class="spec-ledger" aria-label="Araç kapsamı">
-      <div class="spec-item">
-        <dt>Otomatik kural</dt>
-        <dd class="rule-count">60</dd>
+    <form id="scan-form" class="hero-form">
+      <label for="site-url">Sitenin adresi</label>
+      <div class="url-row">
+        <input id="site-url" type="text" inputmode="url" autocomplete="url" spellcheck="false" autocapitalize="off" required placeholder="örnek: tripyon.com">
+        <button class="primary" id="scan-button" type="submit">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          Tara
+        </button>
       </div>
-      <div class="spec-item">
-        <dt>Bakanlık A kriteri</dt>
-        <dd>31</dd>
+      <div class="secenek-satiri sunucu">
+        <input type="checkbox" id="cok-sayfa">
+        <label for="cok-sayfa">Diğer sayfaları da tara (en fazla 5 sayfa, birkaç dakika sürebilir)</label>
       </div>
-      <div class="spec-item">
-        <dt>Tarama motoru</dt>
-        <dd>axe-core</dd>
-      </div>
-      <div class="spec-item">
-        <dt>Örnek ve rapor</dt>
-        <dd>PDF / JSON</dd>
-      </div>
-    </dl>
+      <p class="hero-not muted sunucu">Yalnızca giriş gerektirmeyen ve kontrol etmeye yetkili olduğun siteleri tara.</p>
+      <button type="button" id="scan-demo" class="link-dugme">İnternet yoksa: hatalı örnek sayfayı tara</button>
+    </form>
   </div>
 </section>
 
@@ -77,35 +75,8 @@
     </div>
 
     <div class="panel-head">
-      <div>
-        <h2 id="scan-title">Bir web sayfasını kontrol et</h2>
-        <p class="panel-lead sunucu">Giriş gerektirmeyen, kontrol etmeye yetkili olduğun bir sayfanın adresini yaz. Yalnızca girilen sayfa incelenir; sitenin tamamı taranmaz.</p>
-        <p class="panel-lead web-only">İçine bilerek erişilebilirlik hataları konmuş deneme sayfasını ve onun düzeltilmiş halini tarayarak aracın nasıl çalıştığını gör. Başka bir sayfayı kontrol etmek için aşağıdaki <a href="#yer-imi">yer imini</a> kullan ya da bilgisayara kurulan tam sürümle adres gir.</p>
-      </div>
-    </div>
-
-    <form id="scan-form">
-      <label for="site-url" class="sunucu">Web sayfası adresi</label>
-      <div class="url-row sunucu">
-        <input id="site-url" type="text" inputmode="url" autocomplete="url" spellcheck="false" autocapitalize="off" required placeholder="örnek: youtube.com veya https://example.com">
-        <button class="primary" id="scan-button" type="submit">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          Sayfayı tara
-        </button>
-      </div>
-
-      <div class="action-bar">
-        <div class="btn-row">
-          <button type="button" id="scan-demo" class="primary">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-            Hatalı deneme sayfasını tara
-          </button>
-          <button type="button" id="scan-demo-fixed">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-            Düzeltilmiş deneme sayfasını tara
-          </button>
-        </div>
-        <div class="btn-group-export">
+      <h2 id="scan-title">Tarama sonucu</h2>
+      <div class="btn-group-export">
           <button type="button" id="print-report" class="quiet" disabled>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
             Yazdır / PDF
@@ -114,14 +85,8 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
             JSON indir
           </button>
-          <button type="button" id="open-report" class="quiet">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 12 12 15 15"/><line x1="12" x2="12" y1="12" y2="18"/></svg>
-            Rapor dosyasını aç
-          </button>
-          <input type="file" id="report-file" accept=".json,application/json" hidden>
-        </div>
       </div>
-    </form>
+    </div>
 
     <p id="scan-status" role="status">Site taraması için BASLAT.cmd dosyasını çalıştırıp http://erisimkolay.localhost adresini aç.</p>
     <div id="scan-results"></div>
@@ -133,10 +98,37 @@
     </details>
   </section>
 
-  <section class="panel after-panel" id="yer-imi" aria-labelledby="bookmarklet-title">
+  <section class="panel after-panel" id="diger-araclar" aria-labelledby="diger-title">
+    <h2 id="diger-title">Diğer araçlar</h2>
+    <div class="arac-listesi">
+      <div class="arac">
+        <h3>Örnek sayfalar</h3>
+        <p>İçine bilerek hata konmuş örnek sayfa ve düzeltilmiş hali; internet gerektirmez. Önce hatalıyı, sonra düzeltilmişi tararsan önce/sonra karşılaştırması görünür.</p>
+        <button type="button" id="scan-demo-fixed">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          Düzeltilmiş örnek sayfayı tara
+        </button>
+      </div>
+      <div class="arac">
+        <h3>Kaydedilmiş rapor</h3>
+        <p>Daha önce indirdiğin JSON raporunu ya da yer imi panelinden kaydettiğin raporu yeniden göster.</p>
+        <button type="button" id="open-report" class="quiet">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 12 12 15 15"/><line x1="12" x2="12" y1="12" y2="18"/></svg>
+            Rapor dosyasını aç
+          </button>
+        <input type="file" id="report-file" accept=".json,application/json" hidden>
+      </div>
+      <div class="arac">
+        <h3>Kendi HTML kodun</h3>
+        <p>Henüz yayında olmayan bir sayfanın kodunu yapıştır; hatalar satır numarasıyla gösterilir.</p>
+        <a class="indir ikincil" href="#kod-alani">Kod kontrolüne git</a>
+      </div>
+    </div>
+
+    <div class="yer-imi-blok" id="yer-imi">
     <div class="split-note">
       <div>
-        <h2 id="bookmarklet-title">Açık olduğun sayfayı tara (yer imi)</h2>
+        <h3 id="bookmarklet-title">Açık olduğun sayfayı tara (yer imi)</h3>
         <p class="panel-lead">Aşağıdaki bağlantıyı tarayıcının yer imleri çubuğuna sürükle. Kontrol etmek istediğin sayfadayken bu yer imine tıkla: sayfa kendi tarayıcında <span class="rule-count">60</span> kuralla kontrol edilir ve ayrıntılı rapor burada açılır.</p>
         <ul>
           <li>Giriş gerektiren sayfalarda da çalışır; çünkü sayfayı senin gördüğün haliyle inceler.</li>
@@ -153,47 +145,6 @@
         <p class="muted" id="bookmarklet-note">Sürükleyemiyorsan (ör. telefonda) kodu kopyala, yeni bir yer imi oluştur ve adres alanına yapıştır.</p>
       </div>
     </div>
-  </section>
-
-  <section class="capabilities" aria-label="Neler yapabilir?">
-    <div class="capability">
-      <div class="capability-head">
-        <span class="capability-icon" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
-        </span>
-        <h3>Gerçek tarayıcıda tarama</h3>
-      </div>
-      <p>Sayfa yalıtılmış bir tarayıcıda ya da yer imiyle kendi tarayıcında açılır ve <span class="rule-count">60</span> kural axe-core ile kontrol edilir.</p>
-    </div>
-
-    <div class="capability">
-      <div class="capability-head">
-        <span class="capability-icon" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-        </span>
-        <h3>Türkçe kod rehberi</h3>
-      </div>
-      <p>Her bulgu için neden önemli olduğu, nasıl düzeltileceği ve hatalı/doğru HTML örneği gösterilir.</p>
-    </div>
-
-    <div class="capability">
-      <div class="capability-head">
-        <span class="capability-icon" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect width="6" height="4" x="9" y="3" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
-        </span>
-        <h3>Bakanlık A listesi</h3>
-      </div>
-      <p>Otomatik bulgular A seviyesi kontrol listesinin 31 başarı kriterine eşlenir; kalanlar için <a href="elle-kontrol.html">elle kontrol listesi</a> var.</p>
-    </div>
-
-    <div class="capability">
-      <div class="capability-head">
-        <span class="capability-icon" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
-        </span>
-        <h3>Rapor ve karşılaştırma</h3>
-      </div>
-      <p>PDF veya JSON rapor alın, önceki taramayla farkı görün<span class="sunucu"> ve <a href="/deney">deney modunu</a> kullanın</span>.</p>
     </div>
   </section>
 
@@ -402,11 +353,7 @@ const serverToken='SERVER_TOKEN_PLACEHOLDER';
 // Yerel sunucu belirteci yerleştirdiyse tam sürüm; yoksa (GitHub Pages vb.) kontroller tarayıcıda çalışır.
 const sunucuVar=serverToken!=='SERVER_TOKEN_'+'PLACEHOLDER';
 const kuralListesi=Object.keys(explanations);
-if(!sunucuVar){
- document.body.classList.add('web-surum');
-}else{
- document.getElementById('scan-demo').classList.remove('primary');
-}
+if(!sunucuVar)document.body.classList.add('web-surum');
 const scanStatus=document.getElementById('scan-status');
 const scanResults=document.getElementById('scan-results');
 const scanButton=document.getElementById('scan-button');
@@ -533,7 +480,15 @@ function bakanlikSection(report){
 }
 function taramaDugmeleri(kilitli){scanButton.disabled=kilitli;demoButton.disabled=kilitli;demoFixedButton.disabled=kilitli;openReportButton.disabled=kilitli;}
 async function performScan(demo,fixed=false){
- if(!sunucuVar&&!demo){scanStatus.className='notice';scanStatus.textContent='Web sürümünde adres yazarak tarama yapılamaz: tarayıcılar güvenlik nedeniyle buna izin vermez. Sayfayı açıp yer imiyle tara ya da tam sürümü kullan.';return;}
+ sonucaKaydir();
+ if(!sunucuVar&&!demo){
+  // Tarayıcılar bir sayfanın başka sitelerin içeriğini okumasına izin vermez; adresle tarama yerel sunucu ister.
+  const bag=(metin,adres)=>{const a=document.createElement('a');a.textContent=metin;a.href=adres;return a;};
+  const zip=bag('Tam sürümü indir (zip)','erisimkolay-tam-surum.zip');zip.setAttribute('download','');
+  scanStatus.className='notice';
+  scanStatus.replaceChildren('Adres yazarak tarama bilgisayara kurulan sürümde çalışır. ',zip,' ya da açık olduğun sayfayı ',bag('yer imiyle','#yer-imi'),' tara.');
+  return;
+ }
  lastReport=null;downloadButton.disabled=true;printButton.disabled=true;taramaDugmeleri(true);scanResults.replaceChildren();scanStatus.className='loading';scanStatus.textContent='Sayfa açılıyor ve kontroller çalıştırılıyor. Yaklaşık 10–45 saniye sürebilir…';
  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),55000);
  try{
@@ -592,10 +547,9 @@ window.addEventListener('afterprint',()=>{closedDetails.forEach(d=>d.open=false)
 printButton.onclick=()=>{if(lastReport)window.print();};
 downloadButton.onclick=()=>{if(!lastReport)return;const blob=new Blob([JSON.stringify(lastReport,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='erisimkolay-rapor.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 if(!sunucuVar){
- document.getElementById('scan-title').textContent='Deneme sayfalarını tara';
- scanStatus.textContent='Web sürümü: kontroller bu tarayıcının içinde çalışır, hiçbir şey sunucuya gönderilmez. Önce hatalı, sonra düzeltilmiş deneme sayfasını tararsan önce/sonra karşılaştırması görünür. Kendi kodunu aşağıdaki alanda kontrol edebilirsin.';
+ scanStatus.textContent='Henüz tarama yapılmadı. Web sürümünde örnek sayfaları, yer imiyle açık olduğun sayfayı ve kendi HTML kodunu kontrol edebilirsin; kontroller bu tarayıcının içinde çalışır.';
  document.getElementById('code-mode').textContent=`Kod, bu tarayıcının içinde yalıtılmış bir çerçevede ${kuralListesi.length} kuralla kontrol edilir. Koddaki betikler çalıştırılmaz ve hiçbir şey sunucuya gönderilmez.`;
-}else if(location.protocol!=='file:')scanStatus.textContent='Sunucuya bağlı. Bir adres yazabilir ya da internet gerektirmeyen deneme sayfalarını tarayabilirsin: önce hatalı, sonra düzeltilmiş sayfayı tararsan önce/sonra karşılaştırması görünür.';
+}else if(location.protocol!=='file:')scanStatus.textContent='Henüz tarama yapılmadı. Yukarıya sitenin adresini yaz ve Tara düğmesine bas.';
 // Rapor dosyası (JSON) açma: önceki bir taramayı veya yer iminden indirilen raporu yeniden gösterir.
 const reportFile=document.getElementById('report-file');
 openReportButton.onclick=()=>reportFile.click();
@@ -609,6 +563,8 @@ reportFile.onchange=async()=>{
   raporuGoster(r);sonucaOdaklan();
  }catch(e){scanStatus.className='notice';scanStatus.textContent='Rapor dosyası açılamadı: '+e.message;}
 };
+// Tarama başlayınca sonuç bölümünü görünür yap (form sayfanın üstünde, sonuçlar altında).
+function sonucaKaydir(){document.getElementById('scan-section').scrollIntoView({block:'start'});}
 function sonucaOdaklan(){const h=document.getElementById('scan-title');h.tabIndex=-1;h.scrollIntoView();h.focus({preventScroll:true});}
 // Yer imi: bağlantının adresi bu sitenin kendi adresinden üretilir (web sürümü veya yerel tam sürüm).
 const bookmarklet=document.getElementById('bookmarklet');

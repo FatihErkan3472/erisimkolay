@@ -1,6 +1,6 @@
 # ErişimKolay
 
-Türkçe web erişilebilirliği kontrol aracı (öğrenci araştırma projesi). Bir sayfayı axe-core ile 60 kurala göre tarar. Her bulgu için Türkçe açıklama, hatalı ve doğru kod örneği, WCAG maddesi ve Aile ve Sosyal Hizmetler Bakanlığı **A seviyesi kontrol listesindeki** karşılığı gösterilir.
+Türkçe web erişilebilirliği kontrol aracı (öğrenci araştırma projesi). Bir sayfayı axe-core ile 60 kurala göre tarar; tam sürüm ayrıca sayfada Tab tuşuyla gezinerek 3 klavye sorununu arar. Her bulgu için Türkçe açıklama, hatalı ve doğru kod örneği, WCAG maddesi ve Aile ve Sosyal Hizmetler Bakanlığı **A seviyesi kontrol listesindeki** karşılığı gösterilir.
 
 **Web sürümü:** https://fatiherkan3472.github.io/erisimkolay/
 
@@ -14,6 +14,7 @@ Türkçe web erişilebilirliği kontrol aracı (öğrenci araştırma projesi). 
 | Kural rehberi, elle kontrol listesi (31 Bakanlık kriteri), PDF/JSON/CSV rapor, tarama geçmişi | ✓ | ✓ |
 | Adres yazarak tarama ve sorunlu öğelerin ekran görüntüsü | | ✓ |
 | Sitenin diğer sayfalarını da tarama (en fazla 5 sayfa) ve site özeti | | ✓ |
+| Klavye testi: klavye tuzağı, Tab ile ulaşılamayan öğe, görünmeyen odak | | ✓ |
 | Deney modu (Türkçe rehber ile standart teknik raporu karşılaştıran kullanıcı çalışması) | | ✓ |
 
 Web sürümünde hiçbir sayfa içeriği bir sunucuya gönderilmez. Fontlar ve kontrol motoru sitenin kendisinden yüklenir.
@@ -54,6 +55,7 @@ npm run paket        # erisimkolay-tam-surum.zip dosyasını depodaki dosyalarda
 | Dosya | Görevi |
 |---|---|
 | `kurallar.js` | Kuralların Türkçe açıklamaları, kod örnekleri, WCAG maddeleri ve Bakanlık eşlemesi. Kural listesinin tek kaynağıdır. |
+| `klavye.cjs` | Klavye testi: sayfada gerçek Tab tuşuyla gezinir (yalnızca tam sürüm) |
 | `ortak.js` | Sürüm numarası (`SURUM`), ortak arayüz yardımcıları, rapor doğrulama, satır numarası işaretleme |
 | `index.html` | Tarama, kod kontrolü, yer imi, rapor ve geçmiş |
 | `rehber.html` | Kural rehberi (`?ara=` ile arama yapılabilir) |

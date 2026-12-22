@@ -1,6 +1,6 @@
 {
   "name": "erisimkolay",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "private": true,
   "description": "Web sayfalarındaki erişilebilirlik sorunlarını Türkçe açıklama ve kod örnekleriyle gösteren öğrenci araştırma projesi.",
   "main": "server.cjs",

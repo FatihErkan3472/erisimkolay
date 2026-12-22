@@ -1,13 +1,13 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {oku,kurallar}=require('./yardimci.cjs');
-const {rules,DENEY_KURALLARI}=require('../scanner.cjs');
+const {rules,DENEY_KURALLARI,KLAVYE_KURALLARI}=require('../scanner.cjs');
 const {SURUM}=require('../ortak.js');
 const k=kurallar();
 const kimlikler=Object.keys(k.explanations);
 
 test('her kuralın tam açıklaması, Türkçe adı ve Bakanlık eşlemesi var',()=>{
- assert.equal(kimlikler.length,60);
+ assert.equal(kimlikler.length,63);
  for(const id of kimlikler){
   const a=k.explanations[id];
   assert.equal(a.length,6,id+': 6 alan olmalı');
@@ -29,9 +29,14 @@ test('Bakanlık listesi 31 kriter ve WCAG 2.2 A maddeleri',()=>{
 });
 
 test('sunucu, yer imi ve açıklamalar aynı kural listesini kullanır',()=>{
- assert.deepEqual(rules,kimlikler);
+ // axe-core'a giden liste: klavye kuralları hariç hepsi. Klavye kuralları yalnızca tam sürümün Tab gezintisinde.
+ const axeListesi=kimlikler.filter(id=>!KLAVYE_KURALLARI.includes(id));
+ assert.equal(axeListesi.length,60);
+ assert.deepEqual(rules,axeListesi);
+ assert.deepEqual([...k.klavyeKurallari],KLAVYE_KURALLARI);
+ assert.deepEqual([...k.axeKurallari],axeListesi);
  const yerImi=JSON.parse(/const KURALLAR=(\[[^\]]*\]);/.exec(oku('yer-imi.js'))[1].replace(/'/g,'"'));
- assert.deepEqual(yerImi,kimlikler);
+ assert.deepEqual(yerImi,axeListesi);
 });
 
 test('deney modu sabit 36 kuralla çalışır',()=>{
@@ -63,6 +68,7 @@ test('her kuralın etkilediği gruplar tanımlı',()=>{
  assert.ok(k.etkilenenler['video-caption'].includes('isitme'));
  assert.ok(k.etkilenenler['target-size'].includes('motor'));
  assert.ok(k.etkilenenler['marquee'].includes('bilissel'));
+ assert.ok(KLAVYE_KURALLARI.every(id=>k.etkilenenler[id].includes('klavye')));
 });
 
 test('rapor özeti öncelik ve etkilenenleri çıkarır',()=>{
@@ -80,6 +86,7 @@ test('rapor özeti öncelik ve etkilenenleri çıkarır',()=>{
 });
 
 test('hareket.js ve bekleme.js sunucuda ve pakette',()=>{
+ assert.match(oku('araclar/paketle.cjs'),/'klavye\.cjs'/);
  assert.match(oku('server.cjs'),/'\/hareket\.js'/);
  assert.match(oku('araclar/paketle.cjs'),/'hareket\.js'/);
  assert.match(oku('server.cjs'),/'\/bekleme\.js'/);

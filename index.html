@@ -229,6 +229,7 @@
         <ol class="asamalar" role="list">
           <li data-asama="yukleniyor">Sayfa açılıyor</li>
           <li data-asama="kurallar"><span class="rule-count">60</span> kural çalışıyor</li>
+          <li data-asama="klavye" class="sunucu">Sayfa klavyeyle geziliyor</li>
           <li data-asama="goruntuler" class="sunucu">Sorunların yeri işaretleniyor</li>
         </ol>
         <p id="bekle-bulunan" hidden><strong></strong> sorunlu yer bulundu</p>
@@ -326,7 +327,7 @@
           Kodu kontrol et
         </button>
       </div>
-      <p class="muted" id="code-mode">Kod, bu bilgisayardaki yerel sunucuda internete kapalı bir tarayıcı sekmesinde <span class="rule-count">60</span> kuralla kontrol edilir. Koddaki betikler çalıştırılmaz ve hiçbir şey dışarı gönderilmez.</p>
+      <p class="muted" id="code-mode">Kod, bu bilgisayardaki yerel sunucuda internete kapalı bir tarayıcı sekmesinde <span class="axe-count">60</span> kuralla kontrol edilir. Koddaki betikler çalıştırılmaz ve hiçbir şey dışarı gönderilmez.</p>
       <details class="sunucu">
         <summary>Sunucu çalışmıyorsa ne olur?</summary>
         <p>Sayfa dosyaya çift tıklanarak açılırsa kod kontrolü tarayıcının kendi içinde 4 temel kuralla çalışır. Tam kontrol için BASLAT.cmd kullan.</p>
@@ -524,7 +525,8 @@ loadExample(badExample,'bad');
 const serverToken='SERVER_TOKEN_PLACEHOLDER';
 // Yerel sunucu belirteci yerleştirdiyse tam sürüm; yoksa (GitHub Pages vb.) kontroller tarayıcıda çalışır.
 const sunucuVar=serverToken!=='SERVER_TOKEN_'+'PLACEHOLDER';
-const kuralListesi=Object.keys(explanations);
+// Tarayıcıda (web sürümü, kod kontrolü, yer imi) yalnızca axe-core kuralları çalışır; klavye testi tam sürümdedir.
+const kuralListesi=axeKurallari;
 if(!sunucuVar)document.body.classList.add('web-surum');
 const scanStatus=document.getElementById('scan-status');
 const scanResults=document.getElementById('scan-results');
@@ -792,6 +794,8 @@ function raporuGoster(report,{siteOzeti=false,kaydet=true}={}){
  scanStatus.className=limited?'notice':'summary';
  scanStatus.textContent=(limited?'Tarama eksik veya sınırlı — sonuçlar kesin değildir. ':'Seçili kontroller tamamlandı: ')+`${report.violations.length} sorun türü, ${count} öğe, ${report.incomplete.length} kuralda elle inceleme (axe-core ${report.version}).`;
  addText(scanResults,'p','İncelenen sayfa: '+report.url+(report.variant?` (${report.variant})`:''),'page-line');
+ const kb=report.klavye;
+ if(kb&&Number.isInteger(kb.ulasilan))addText(scanResults,'p',`Klavye testi: sayfada Tab tuşuyla ${kb.ulasilan} öğe gezildi`+(kb.tuzak?'; odak bir yerde takılıp kaldı.':kb.tamamlandi?', sayfanın sonuna kadar ulaşıldı.':'; süre dolduğu için sayfanın yalnızca bir kısmı gezilebildi.'),'page-line');
  ozetBolumu(report);
  summaryCards(report);
  sonRaporuSakla(report);
@@ -818,8 +822,11 @@ demoButton.onclick=()=>performScan(true);
 document.getElementById('bos-demo').onclick=()=>{sonucaOdaklan();performScan(true);};
 demoFixedButton.onclick=()=>performScan(true,true);
 renderHistory();
-document.querySelectorAll('.rule-count').forEach(el=>el.textContent=Object.keys(explanations).length);
-document.getElementById('rule-list').textContent=Object.values(ruleNames).join(', ');
+// Web sürümünde klavye testi çalışmaz; sayı ve liste gerçekten çalışan kuralları gösterir.
+const calisanKurallar=sunucuVar?Object.keys(explanations):axeKurallari;
+document.querySelectorAll('.rule-count').forEach(el=>el.textContent=calisanKurallar.length);
+document.querySelectorAll('.axe-count').forEach(el=>el.textContent=axeKurallari.length);
+document.getElementById('rule-list').textContent=calisanKurallar.map(id=>ruleNames[id]).join(', ');
 // Yazdırırken kapalı ayrıntıları açıp sonra eski hallerine döndür.
 let closedDetails=[];
 window.addEventListener('beforeprint',()=>{scanResults.querySelectorAll('.card[aria-pressed="true"]').forEach(c=>c.click());closedDetails=[...scanResults.querySelectorAll('details:not([open])')];closedDetails.forEach(d=>d.open=true);});
@@ -839,7 +846,7 @@ reportFile.onchange=async()=>{
  try{
   if(dosya.size>20_000_000)throw Error('Dosya çok büyük.');
   let veri;try{veri=JSON.parse(await dosya.text());}catch{throw Error('Dosya geçerli bir JSON değil.');}
-  const r=raporDogrula(veri,kuralListesi);r.kaynak='dosya';
+  const r=raporDogrula(veri,Object.keys(explanations));r.kaynak='dosya';
   raporuGoster(r);sonucaOdaklan();
  }catch(e){scanStatus.className='notice';scanStatus.textContent='Rapor dosyası açılamadı: '+e.message;}
 };
@@ -874,7 +881,7 @@ if(location.hash==='#yer-imi'&&window.opener){
   if(e.source!==window.opener||!e.data||e.data.tur!=='erisimkolay-rapor')return;
   removeEventListener('message',dinle);clearTimeout(bekle);
   try{
-   const r=raporDogrula(e.data.rapor,kuralListesi);
+   const r=raporDogrula(e.data.rapor,Object.keys(explanations));
    let koken='';try{koken=new URL(r.url).origin;}catch{}
    // Rapor yalnızca kendi sayfasını anlatabilir: başka bir site adına sonuç gösterilmesini engeller.
    if(koken!==e.origin)throw Error('Raporun adresi, raporu gönderen sayfayla uyuşmuyor.');

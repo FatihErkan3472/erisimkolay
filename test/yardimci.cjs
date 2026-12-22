@@ -5,7 +5,7 @@ const vm=require('node:vm');
 const kok=path.join(__dirname,'..');
 const oku=f=>fs.readFileSync(path.join(kok,f),'utf8');
 function kurallar(){
- return vm.runInContext(oku('kurallar.js')+';({explanations,ruleNames,bakanlikMap,bakanlikBK,bakanlikDurum,bakanlikText,etkilenenGruplar,etkilenenler,raporOzeti})',vm.createContext({}));
+ return vm.runInContext(oku('kurallar.js')+';({explanations,klavyeKurallari,axeKurallari,ruleNames,bakanlikMap,bakanlikBK,bakanlikDurum,bakanlikText,etkilenenGruplar,etkilenenler,raporOzeti})',vm.createContext({}));
 }
 // Boş bir port seçip tam sürüm sunucusunu (server.cjs) o portta başlatır. Modül önbelleği nedeniyle bir kez başlar.
 let sunucu=null;

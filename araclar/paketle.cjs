@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const zlib=require('node:zlib');
 const kok=path.join(__dirname,'..');
-const dosyalar=['BASLAT.cmd','baslat.sh','BENIOKU.txt','package.json','package-lock.json','server.cjs','scanner.cjs',
+const dosyalar=['BASLAT.cmd','baslat.sh','BENIOKU.txt','package.json','package-lock.json','server.cjs','scanner.cjs','klavye.cjs',
  'index.html','rehber.html','elle-kontrol.html','deney.html','kurallar.js','ortak.js','ornekler.js','tarayici-tarama.js','yer-imi.js','hareket.js','bekleme.js',
  'stil.css','favicon.svg','og-gorsel.png','vendor/axe.min.js','vendor/AXE-LICENSE.txt',
  ...fs.readdirSync(path.join(kok,'fonts')).sort().map(f=>'fonts/'+f)];

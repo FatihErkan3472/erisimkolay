@@ -13,8 +13,10 @@ const ACIK_SINIR=80_000_000;
 
 const playwright = require('playwright');
 // Kural listesi tek kaynaktan gelir: kurallar.js'teki her açıklamalı kural taranır.
-const kurallarKaynak = vm.runInContext(fs.readFileSync(path.join(__dirname,'kurallar.js'),'utf8')+';({explanations})',vm.createContext({}));
-const rules = Object.keys(kurallarKaynak.explanations);
+// Klavye kuralları axe-core'a verilmez: tam sürüm onları sayfada gerçek Tab tuşuyla ayrıca dener (klavye.cjs).
+const kurallarKaynak = vm.runInContext(fs.readFileSync(path.join(__dirname,'kurallar.js'),'utf8')+';({axeKurallari})',vm.createContext({}));
+const rules = [...kurallarKaynak.axeKurallari];
+const {klavyeTesti,KLAVYE_KURALLARI}=require('./klavye.cjs');
 // Deney modu araştırma süresince aynı 36 kuralla çalışır; kural eklemek katılımcıların gördüğü raporu değiştirmemeli.
 const DENEY_KURALLARI = ['document-title','html-has-lang','html-lang-valid','image-alt','button-name','link-name','label','color-contrast',
  'empty-heading','heading-order','page-has-heading-one','select-name','input-image-alt','meta-viewport','frame-title','list',
@@ -262,13 +264,26 @@ async function scan(value,{demo=false,fixed=false,ilerleme=()=>{}}={}) {
   ilerleme({asama:'kurallar',...await onizleme(page)});
   await page.addScriptTag({path:path.join(__dirname,'vendor/axe.min.js')});
   const result=await page.evaluate(axeCalistir,rules);
-  ilerleme({asama:'goruntuler',sayi:result.violations.reduce((s,v)=>s+v.nodes.length,0),kutular:await sorunKutulari(page,result.violations)});
+  // Bulunan sorunların sayısı ve yerleri; klavye testi yeni sorun bulursa yeniden gönderilir.
+  const bulunan=async()=>({sayi:result.violations.reduce((s,v)=>s+v.nodes.length,0),kutular:await sorunKutulari(page,result.violations)});
+  ilerleme(await bulunan());
   const sonUrl=demo?'':mainResponse?.url||target.href;
   const baglantilar=demo?[]:siteBaglantilari(await page.$$eval('a[href]',as=>as.map(a=>a.getAttribute('href'))).catch(()=>[]),sonUrl,target.href);
   const pageInfo=await page.evaluate(()=>({title:document.title,textLength:document.body?.innerText.trim().length||0,elements:document.querySelectorAll('body *').length}));
+  // Klavye testi: ekran görüntülerinden önce, onlara da süre kalacak kadar. Sayfa bu sırada başka yere giderse atlanır.
+  let klavye=null;
+  const klavyeSure=Math.min(7000,deadline-Date.now()-8000);
+  if(klavyeSure>=2000){
+   ilerleme({asama:'klavye'});
+   try{klavye=await klavyeTesti(page,{sure:klavyeSure});}catch{klavye=null;}
+   if(klavye){
+    result.violations.push(...klavye.violations);result.passes.push(...klavye.passes);result.inapplicable.push(...klavye.inapplicable);
+   }
+  }
+  ilerleme({asama:'goruntuler',...await bulunan()});
   await ogeGoruntuleri(page,result.violations,deadline+5000);
   const quality={limited:taramaSinirliMi({blocked,loadTimedOut,textLength:pageInfo.textLength}),loadTimedOut,pageErrors,pageInfo};
-  return {url:demo?'Yerleşik deneme sayfası':sonUrl,variant:demo?(fixed?'düzeltilmiş':'hatalı'):undefined,time:new Date().toISOString(),rules,blocked,resourceIssues,quality,baglantilar,...result};
+  return {url:demo?'Yerleşik deneme sayfası':sonUrl,variant:demo?(fixed?'düzeltilmiş':'hatalı'):undefined,time:new Date().toISOString(),rules:klavye?[...rules,...KLAVYE_KURALLARI]:rules,klavye:klavye?.bilgi,blocked,resourceIssues,quality,baglantilar,...result};
  } finally {canli=false;clearTimeout(timer);await context.close().catch(()=>{});await browser.close();}
 }
 // Kod kontrolü ve deney modu: yapıştırılan HTML'i tarar. Sayfa JavaScript'i ve tüm ağ istekleri kapalıdır.
@@ -302,4 +317,4 @@ async function scanHtml(html,{kurallar=rules,url='Katılımcı kodu'}={}){
  }finally{clearTimeout(timer);await context.close().catch(()=>{});}
 }
 async function kapat(){if(sharedBrowser){await sharedBrowser.close().catch(()=>{});sharedBrowser=null;}}
-module.exports={scan,scanHtml,parseTarget,publicIPv4,publicIPv6,publicAddress,taramaSinirliMi,baglantiSec,siteBaglantilari,agHatasi,rules,DENEY_KURALLARI,kapat,tarayiciAc,kanallariKapat};
+module.exports={KLAVYE_KURALLARI,scan,scanHtml,parseTarget,publicIPv4,publicIPv6,publicAddress,taramaSinirliMi,baglantiSec,siteBaglantilari,agHatasi,rules,DENEY_KURALLARI,kapat,tarayiciAc,kanallariKapat};

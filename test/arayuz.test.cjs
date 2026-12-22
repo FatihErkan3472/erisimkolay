@@ -423,7 +423,7 @@ test('bekleme ekranı: site görüntüsü, sorun kutuları, aşama ve süre gör
  assert.equal(await page.locator('#bekle-kutular > *').count(),2);
  assert.match(await page.locator('#bekle-bulunan').innerText(),/7 sorunlu yer/);
  assert.equal(await page.locator('.asamalar li[aria-current="step"]').getAttribute('data-asama'),'goruntuler');
- assert.equal(await page.locator('.asamalar li.bitti').count(),2);
+ assert.equal(await page.locator('.asamalar li.bitti').count(),3);
  await page.waitForFunction(()=>Number(document.getElementById('bekle-sure').textContent)>=2,{},{timeout:4000});
  await page.locator('#bekle-durdur').focus();
  await page.waitForSelector('#scan-results article.finding',{timeout:10000});

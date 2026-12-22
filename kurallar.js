@@ -198,6 +198,17 @@ Object.assign(bakanlikMap,{
  'tabindex':[[18,[]]],
  'skip-link':[[16,[]]]
 });
+// Klavye testi. axe-core kuralı değildir: tam sürüm sayfada gerçek Tab tuşuyla gezinir (klavye.cjs).
+// Web sürümü, kod kontrolü ve yer imi bu kuralları çalıştıramaz; axeKurallari onların listesidir.
+const klavyeKurallari=['klavye-tuzagi','klavye-ulasilamaz','odak-gorunmuyor'];
+Object.assign(explanations,{
+ 'klavye-tuzagi':['Klavye tuzağı: odak bir yerden çıkamıyor','Fare kullanamayan kişi Tab tuşuyla buraya girince bir daha çıkamaz. Sayfanın geri kalanını kullanamaz, çoğu zaman sekmeyi kapatmak zorunda kalır.','Tab ve Shift+Tab tuşlarını engelleyen kodu kaldır. Odağı bilerek içinde tutan bir pencere varsa Esc tuşuyla veya bir Kapat düğmesiyle çıkılabilsin.','<input id="kupon" aria-label="Kupon kodu">\n<script>\n  kupon.addEventListener(\'keydown\', e => {\n    if (e.key === \'Tab\') e.preventDefault();\n  });\n</script>','<input id="kupon" aria-label="Kupon kodu">\n<!-- Tab tuşu engellenmez: odak sıradaki öğeye geçer. -->','WCAG 2.1.2 Klavye Kilitlenmesinin Olmaması (A)'],
+ 'klavye-ulasilamaz':['Klavyeyle ulaşılamayan öğe','Tıklanabilir görünen bu öğeye Tab tuşuyla gidilemiyor. Yalnızca klavye veya ekran okuyucu kullananlar bu işlevi hiç kullanamaz.','Tıklanan işler için gerçek button ya da a etiketi kullan. Başka bir etiket şartsa tabindex="0" ekle ve Enter ile Boşluk tuşlarında da çalıştır. Bağlantı ve düğmelere tabindex="-1" verme.','<div class="sepet" onclick="sepeteEkle()">Sepete ekle</div>\n<a href="/yardim" tabindex="-1">Yardım</a>','<button type="button" onclick="sepeteEkle()">Sepete ekle</button>\n<a href="/yardim">Yardım</a>','WCAG 2.1.1 Klavye (A)'],
+ 'odak-gorunmuyor':['Klavye odağı görünmüyor','Tab ile gezinen kişi o an hangi bağlantıda ya da düğmede olduğunu göremez; yanlış yere basar veya sayfada kaybolur.','Odak çerçevesini kaldırma (outline: none). Kendi tasarımını kullanacaksan :focus-visible ile belirgin bir çerçeve ver. Odak, ekranda görünmeyen bir öğeye gitmesin.','a:focus {\n  outline: none;\n}','a:focus-visible {\n  outline: 3px solid #0b57d0;\n  outline-offset: 2px;\n}','WCAG 2.4.7 Odak Görünürlüğü (AA)']
+});
+Object.assign(ruleNames,{'klavye-tuzagi':'Klavye tuzağı','klavye-ulasilamaz':'Klavyeyle ulaşılamayan öğe','odak-gorunmuyor':'Odak görünürlüğü'});
+Object.assign(bakanlikMap,{'klavye-tuzagi':[[11,[]]],'klavye-ulasilamaz':[[10,[]]],'odak-gorunmuyor':[]});
+const axeKurallari=Object.keys(explanations).filter(id=>!klavyeKurallari.includes(id));
 // Bakanlık kontrol listesinin yayımlandığı resmî sayfa.
 const bakanlikKaynak='https://www.aile.gov.tr/eyhgm/sayfalar/erisilebilirlik/';
 
@@ -209,6 +220,7 @@ const etkilenenler=(()=>{
   'document-title':[E,B],'heading-order':[E,B],'label':[E,B],'meta-refresh':[B,E],'no-autoplay-audio':[E,B],
   'color-contrast':[A],'meta-viewport':[A],'link-in-text-block':[A],'marquee':[B,A],'blink':[B,A],
   'bypass':[K,E],'skip-link':[K],'tabindex':[K],'scrollable-region-focusable':[K],'aria-hidden-focus':[K,E],'nested-interactive':[E,K],
+  'klavye-tuzagi':[K,E],'klavye-ulasilamaz':[K,E,M],'odak-gorunmuyor':[K,A],
   'video-caption':[I],'target-size':[M],'autocomplete-valid':[B,M]
  };
  return Object.fromEntries(Object.keys(explanations).map(id=>[id,harita[id]||[E]]));

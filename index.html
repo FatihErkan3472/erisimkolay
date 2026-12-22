@@ -206,6 +206,42 @@
         <figcaption>Örnek bulgu. İki düğme ekranda aynı görünür; ekran okuyucu kullanan kişi farkı duyar.</figcaption>
       </figure>
     </div>
+    <div id="bekle" class="bekle" hidden>
+      <div class="bekle-sol">
+        <svg class="bekle-sahne" viewBox="0 0 480 304" width="480" height="304" aria-hidden="true" focusable="false">
+          <rect class="b-pencere" x="1" y="1" width="478" height="302" rx="12"/>
+          <circle cx="22" cy="21" r="5" fill="#f05252"/><circle cx="38" cy="21" r="5" fill="#d4a72c"/><circle cx="54" cy="21" r="5" fill="#2fbf71"/>
+          <rect class="b-adres" x="74" y="10" width="330" height="22" rx="11"/>
+          <text class="b-adres-yazi" id="bekle-adres" x="88" y="25"></text>
+          <path class="b-cizgi" d="M1 42.5h478"/>
+          <rect class="b-gorsel" x="28" y="76" width="190" height="104" rx="6"/>
+          <path class="b-dag" d="M42 170l48-54 34 36 24-22 46 40z"/><circle class="b-gunes" cx="180" cy="102" r="11"/>
+          <g class="b-metin"><rect x="250" y="82" width="198" height="14" rx="4"/><rect x="250" y="108" width="180" height="9" rx="4"/><rect x="250" y="126" width="192" height="9" rx="4"/><rect x="250" y="144" width="150" height="9" rx="4"/></g>
+          <rect class="b-alan" x="28" y="224" width="216" height="40" rx="6"/><path class="b-imlec" d="M42 235v18"/>
+          <rect class="b-dugme" x="270" y="224" width="130" height="40" rx="6"/>
+          <g class="b-durak b-durak-1"><rect class="b-cerceve" x="22" y="70" width="202" height="116" rx="8"/><rect class="b-etiket" x="30" y="60" width="114" height="20" rx="4"/><text class="b-etiket-yazi" x="38" y="74">Görsel açıklaması</text></g>
+          <g class="b-durak b-durak-2"><rect class="b-cerceve" x="244" y="76" width="210" height="83" rx="8"/><rect class="b-etiket" x="252" y="66" width="94" height="20" rx="4"/><text class="b-etiket-yazi" x="260" y="80">Yazı kontrastı</text></g>
+          <g class="b-durak b-durak-3"><rect class="b-cerceve" x="264" y="218" width="142" height="52" rx="8"/><rect class="b-etiket" x="272" y="208" width="76" height="20" rx="4"/><text class="b-etiket-yazi" x="280" y="222">Düğme adı</text></g>
+          <g class="b-durak b-durak-4"><rect class="b-cerceve" x="22" y="218" width="228" height="52" rx="8"/><rect class="b-etiket" x="30" y="208" width="86" height="20" rx="4"/><text class="b-etiket-yazi" x="38" y="222">Form etiketi</text></g>
+          <g class="b-kisi"><g class="b-zipla">
+            <path class="b-govde" d="M-66 40C-60 44-54 51-49 62-44 51-36 38-27 27"/>
+            <circle class="b-kafa" cx="-49" cy="27" r="8.5"/>
+            <g class="b-buyutec"><path d="M-13.5 13.5-28 28"/><circle r="19"/><path class="b-parilti" d="M-10-7a12 12 0 0 1 8-5.5"/></g>
+          </g></g>
+        </svg>
+        <div class="bekle-alt">
+          <p>Geçen süre: <span id="bekle-sure">0</span> saniye</p>
+          <button type="button" id="bekle-durdur" class="quiet">Animasyonu durdur</button>
+        </div>
+      </div>
+      <div class="bekle-soru">
+        <h3>Beklerken dene: hangi kod doğru?</h3>
+        <p class="soru-konu">Konu: <strong id="soru-konu"></strong></p>
+        <div id="soru-secenekler"></div>
+        <p id="soru-sonuc" role="status"></p>
+        <button type="button" id="soru-sonraki" hidden>Sonraki soru</button>
+      </div>
+    </div>
 
     <details>
       <summary>Kapsam ve sınırlar</summary>
@@ -386,6 +422,7 @@
 <script src="ortak.js"></script>
 <script src="ornekler.js"></script>
 <script src="tarayici-tarama.js"></script>
+<script src="bekleme.js"></script>
 <script>
 const badExample = `<!doctype html>
 <html>
@@ -677,13 +714,17 @@ async function performScan(demo,fixed=false){
   return;
  }
  siteOzetiDugum=null;lastReport=null;downloadButton.disabled=true;printButton.disabled=true;taramaDugmeleri(true);scanResults.replaceChildren();scanStatus.className='loading';scanStatus.textContent='Sayfa açılıyor ve kontroller çalıştırılıyor. Yaklaşık 10–45 saniye sürebilir…';
+ const adres=document.getElementById('site-url').value;
  try{
   let report;
-  if(sunucuVar)report=await sunucuIstegi(demo?'/api/demo':'/api/scan',{url:document.getElementById('site-url').value,fixed});
-  else{
-   report=await tarayiciTarama.tara(fixed?ornekler.fixedFixture:ornekler.fixture,kuralListesi);
-   report.url='Yerleşik deneme sayfası';report.variant=fixed?'düzeltilmiş':'hatalı';
-  }
+  bekleme.basla(demo?'örnek sayfa':adres);
+  try{
+   if(sunucuVar)report=await sunucuIstegi(demo?'/api/demo':'/api/scan',{url:adres,fixed});
+   else{
+    report=await tarayiciTarama.tara(fixed?ornekler.fixedFixture:ornekler.fixture,kuralListesi);
+    report.url='Yerleşik deneme sayfası';report.variant=fixed?'düzeltilmiş':'hatalı';
+   }
+  }finally{if(bekleme.bitir())sonucaOdaklan();}
   raporuGoster(report);
   if(sunucuVar&&!demo&&document.getElementById('cok-sayfa').checked)await siteyiTara(report);
  }catch(error){scanStatus.className='notice';scanStatus.textContent='Kontrol tamamlanamadı: '+error.message;}

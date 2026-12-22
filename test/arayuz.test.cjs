@@ -403,3 +403,74 @@ test('logo: üç sayfada aynı, sürüm yazısı ve üst rozet yok, açılışta
  }
  assert.equal(cizimler.size,1);
 });
+
+// Bekleme ekranı: tarama sürerken sahne, geçen süre ve mini soru.
+async function bekleyenSayfa(genislik=1280,secenek={},gecikme=4000){
+ const page=await sayfaAc(tam.adres+'/',genislik,secenek);
+ await page.route('**/api/scan',async route=>{await new Promise(r=>setTimeout(r,gecikme));route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(sahteRapor('https://ornek.com/'))}).catch(()=>{});});
+ await page.fill('#site-url','https://www.ornek.com/urunler');await page.click('#scan-button');
+ return page;
+}
+test('bekleme ekranı: adres, geçen süre ve soru görünür; rapor gelince kapanır, odak kaybolmaz',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await bekleyenSayfa();
+ const bekle=page.locator('#bekle');
+ await bekle.waitFor({state:'visible',timeout:3000});
+ assert.equal(await page.locator('#bekle-adres').textContent(),'www.ornek.com/urunler');
+ await page.waitForFunction(()=>Number(document.getElementById('bekle-sure').textContent)>=2,{},{timeout:4000});
+ const secenek=page.locator('#bekle .soru-secenek');
+ assert.equal(await secenek.count(),2);
+ assert.equal(await page.locator('#soru-sonraki').isVisible(),false,'cevap verilmeden sonraki soru düğmesi görünmemeli');
+ await secenek.first().focus();await page.keyboard.press('Enter');
+ assert.match(await page.locator('#soru-sonuc').innerText(),/^(Doğru!|Olmadı)/);
+ await page.hover('#bekle .soru-secenek.dogru');await page.waitForTimeout(300);
+ assert.equal(await page.locator('#bekle .soru-secenek.dogru').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(240, 253, 244)','doğru seçenek üzerine gelince de yeşil kalmalı');
+ assert.deepEqual((await page.locator('#bekle .soru-harf').allInnerTexts()).sort(),['Doğru kod','Hatalı kod']);
+ await page.waitForSelector('#scan-results article.finding',{timeout:10000});
+ assert.equal(await bekle.isVisible(),false);
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'scan-title');
+ await page.context().close();
+});
+test('bekleme ekranı: sonraki soru değişir, hata olunca ekran kapanır',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await sayfaAc(tam.adres+'/',1280,{reducedMotion:'reduce'});
+ await page.route('**/api/scan',async route=>{await new Promise(r=>setTimeout(r,2500));route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error:'Site HTTP 403 yanıtı verdi.'})});});
+ await page.fill('#site-url','ornek.com');await page.click('#scan-button');
+ await page.locator('#bekle .soru-secenek').first().click();
+ const once=await page.locator('#soru-konu').innerText();
+ await page.click('#soru-sonraki');
+ assert.notEqual(await page.locator('#soru-konu').innerText(),once);
+ assert.ok(await page.evaluate(()=>document.activeElement.classList.contains('soru-secenek')));
+ await page.waitForSelector('#scan-status.notice',{timeout:8000});
+ assert.equal(await page.locator('#bekle').isVisible(),false);
+ await page.context().close();
+});
+test('bekleme ekranı: hareket durdurulabilir, hareketi azaltta hiç başlamaz',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const calisan=page=>page.evaluate(()=>document.getElementById('scan-section').getAnimations({subtree:true}).filter(a=>a.effect.getComputedTiming().endTime===Infinity&&a.playState==='running').length);
+ let page=await bekleyenSayfa();
+ await page.locator('#bekle').waitFor({state:'visible'});
+ assert.ok(await calisan(page)>=3);
+ await page.click('#bekle-durdur');
+ assert.equal(await calisan(page),0);
+ assert.match(await page.locator('#bekle-durdur').innerText(),/oynat/);
+ await page.click('#bekle-durdur');assert.ok(await calisan(page)>=3);
+ await page.context().close();
+ page=await bekleyenSayfa(1280,{reducedMotion:'reduce'});
+ await page.locator('#bekle').waitFor({state:'visible'});
+ assert.equal(await calisan(page),0);
+ assert.equal(await page.locator('#bekle-durdur').isVisible(),false);
+ await page.context().close();
+});
+test('bekleme ekranı kendi denetiminden geçer, dar ekranda taşmaz',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ for(const genislik of [1280,320]){
+  const page=await bekleyenSayfa(genislik,{reducedMotion:'reduce'},15000);
+  await page.locator('#bekle .soru-secenek').first().click();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth)<=genislik,'taşma '+genislik);
+  await page.addScriptTag({path:path.join(kok,'vendor/axe.min.js')});
+  const ihlaller=await page.evaluate(async()=>(await axe.run('#scan-section',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}})).violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).join(', ')));
+  assert.deepEqual(ihlaller,[],String(genislik));
+  await page.context().close();
+ }
+});

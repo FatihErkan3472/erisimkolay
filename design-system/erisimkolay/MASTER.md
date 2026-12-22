@@ -39,6 +39,7 @@ Print (`@media print`) keeps the light palette, so every component prints dark-o
 - **Empty states show an example.** `#bos-durum` (sample finding) and `.kod-bos` disappear through CSS as soon as results or a loading state exist. Samples are labelled as samples and never printed.
 - **Finding card (`.finding.bulgu`):** header tinted in the severity colour with icon and badges, then why/how text, the first location, collapsed further locations, wrong/right code, and WCAG / Ministry references at the bottom. Screenshots up to 520px sit beside the text; wider ones go below at full size so they stay readable.
 - **Decorative motion ends within 5 seconds** and stops in its final state (WCAG 2.2.2). Only the loading indicator may loop.
+- **Waiting screen (`#bekle`, `bekleme.js`):** while a scan runs, the logo figure walks over a sketched page with a magnifier, next to the real elapsed time and a "which code is right?" question built from the rule examples. No invented percentage or stage names, because the server reports none. The loop has a stop button (WCAG 2.2.2) and is off under `prefers-reduced-motion`.
 - **Overflowing tables** become focusable regions through `kaydirilabilir()` in `ortak.js` (WCAG 2.1.1).
 
 ## Typography

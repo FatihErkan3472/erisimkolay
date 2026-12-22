@@ -16,7 +16,7 @@ const csp="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'sel
 const uiDir=process.env.ERISIM_UI_DIR||__dirname;
 const pages={'/':'index.html','/index.html':'index.html','/deney':'deney.html','/deney.html':'deney.html','/rehber':'rehber.html','/rehber.html':'rehber.html','/elle-kontrol':'elle-kontrol.html','/elle-kontrol.html':'elle-kontrol.html'};
 const turler={'.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'};
-const assets=new Set(['/kurallar.js','/ortak.js','/ornekler.js','/tarayici-tarama.js','/yer-imi.js','/hareket.js','/stil.css','/favicon.svg','/og-gorsel.png','/vendor/axe.min.js','/vendor/AXE-LICENSE.txt',
+const assets=new Set(['/kurallar.js','/ortak.js','/ornekler.js','/tarayici-tarama.js','/yer-imi.js','/hareket.js','/bekleme.js','/stil.css','/favicon.svg','/og-gorsel.png','/vendor/axe.min.js','/vendor/AXE-LICENSE.txt',
  ...fs.readdirSync(path.join(__dirname,'fonts')).map(f=>'/fonts/'+f)]);
 // Deney kayıtları tarayıcıya ek olarak bu klasöre de yazılır (tarayıcı verisi silinirse kaybolmasın).
 const deneyKlasoru=path.join(__dirname,'deney-verileri');

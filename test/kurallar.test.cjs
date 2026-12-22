@@ -79,7 +79,9 @@ test('rapor özeti öncelik ve etkilenenleri çıkarır',()=>{
  assert.deepEqual(k.raporOzeti({rules:['x'],violations:[],incomplete:[],passes:[],inapplicable:['x']}).puan,100);
 });
 
-test('hareket.js sunucuda ve pakette',()=>{
+test('hareket.js ve bekleme.js sunucuda ve pakette',()=>{
  assert.match(oku('server.cjs'),/'\/hareket\.js'/);
  assert.match(oku('araclar/paketle.cjs'),/'hareket\.js'/);
+ assert.match(oku('server.cjs'),/'\/bekleme\.js'/);
+ assert.match(oku('araclar/paketle.cjs'),/'bekleme\.js'/);
 });

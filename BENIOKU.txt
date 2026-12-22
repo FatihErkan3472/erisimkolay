@@ -1,0 +1,20 @@
+ErişimKolay tam sürüm
+
+Gerekenler: Node.js (https://nodejs.org, LTS sürümü) ve Microsoft Edge ya da Google Chrome.
+Windows, macOS ve Linux'ta çalışır.
+
+Windows:
+1. Bu klasörü istediğin bir yere çıkar.
+2. BASLAT.cmd dosyasına çift tıkla. İlk açılışta gerekli paket internetten kurulur (bir kez, birkaç dakika).
+3. Tarayıcı http://erisimkolay.localhost adresini kendiliğinden açar. Siyah pencereyi kapatma.
+
+macOS ve Linux:
+1. Bu klasörü çıkar ve Terminal'de bu klasöre gir.
+2. "sh baslat.sh" yaz. İlk açılışta gerekli paket kurulur; Edge veya Chrome yoksa Chromium indirilir.
+3. Tarayıcı http://localhost:8765 (ya da http://localhost) adresini açar. Terminal penceresini kapatma.
+
+Tam sürümde web sürümüne ek olarak: başka sitelerin adresini tarama, sorunlu öğelerin ekran görüntüsü ve deney modu (/deney).
+Adresi yazdıktan sonra "Diğer sayfaları da tara" kutusunu işaretlersen sitenin en fazla 5 sayfası daha taranır ve site özeti tablosu gösterilir.
+Deney kayıtları tarayıcıya ek olarak deney-verileri/kayitlar.jsonl dosyasına yazılır.
+Sunucu yalnızca bu bilgisayardan erişilebilir.
+Kontrol motoru axe-core, MPL 2.0 lisanslıdır (vendor/AXE-LICENSE.txt). Fontlar SIL OFL 1.1 lisanslıdır (fonts/).

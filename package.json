@@ -1,0 +1,18 @@
+{
+  "name": "erisimkolay",
+  "version": "0.9.0",
+  "private": true,
+  "description": "Web sayfalarındaki erişilebilirlik sorunlarını Türkçe açıklama ve kod örnekleriyle gösteren öğrenci araştırma projesi.",
+  "main": "server.cjs",
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test \"test/*.test.cjs\"",
+    "paket": "node araclar/paketle.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright": "1.62.1"
+  }
+}

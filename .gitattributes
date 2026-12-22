@@ -1,0 +1,6 @@
+# macOS/Linux başlatıcısı her zaman LF, Windows başlatıcısı CRLF satır sonuyla saklanır.
+*.sh   text eol=lf
+*.cmd  text eol=crlf
+*.zip   binary
+*.woff2 binary
+*.png   binary

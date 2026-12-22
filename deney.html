@@ -1,43 +1,97 @@
 <!doctype html>
 <html lang="tr">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ErişimKolay · Deney modu</title>
+<title>ErişimKolay — Deney modu</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stil.css">
+<script src="hareket.js"></script>
 <style>
-:root{font-family:system-ui,sans-serif;color:#162b3a;background:#f3f6f8;line-height:1.6}*{box-sizing:border-box}body{margin:0}
-body>header{background:radial-gradient(circle at 85% 20%,rgba(56,189,248,.3),transparent 40%),linear-gradient(125deg,#0b4f4a 0%,#115e59 40%,#312e81 100%);color:white;padding:26px max(24px,calc((100vw - 1200px)/2))}body>header h1{margin:0;font-size:28px}body>header p{margin:4px 0 0;color:#e0f2fe}body>header a{color:#fde68a}
-main{max-width:1250px;margin:24px auto;padding:0 24px}.panel{background:white;border:1px solid #d6e0e5;border-radius:16px;padding:24px;margin-bottom:20px}
-h2{margin-top:0;font-size:22px}label{display:block;font-weight:650;margin:12px 0 6px}input[type=text],select{font:inherit;padding:10px;border:1px solid #667985;border-radius:8px;min-width:260px}
-textarea{width:100%;min-height:460px;border:1px solid #667985;border-radius:8px;padding:12px;font:14px/1.55 Consolas,monospace;resize:vertical;tab-size:2}
-button{font:inherit;border:1px solid #536c72;background:white;color:#173d3b;border-radius:8px;padding:10px 15px;cursor:pointer;margin:8px 6px 0 0}button.primary{background:#155b52;border-color:#155b52;color:white;font-weight:bold}button:disabled{opacity:.55;cursor:not-allowed}
-:focus-visible{outline:3px solid #a24e00;outline-offset:3px}.muted{color:#526571;font-size:14px}.notice{background:#fff4d9;border-left:5px solid #946200;padding:12px 16px}
-.work{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.report{max-height:640px;overflow:auto}
-.finding{border-top:1px solid #d6e0e5;padding:12px 0}.finding h3{font-size:16px;margin:0 0 4px}.finding p{margin:4px 0}
-code,pre{font:13px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}code{background:#edf2f4;padding:2px 5px;border-radius:3px}
-.examples{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.examples div{border-radius:8px;padding:8px;font-size:14px}.examples .wrong{background:#fbecea;border-left:4px solid #a3271b}.examples .right{background:#e8f4ee;border-left:4px solid #1d6b45}.examples pre{margin:4px 0 0}
-.std{font:13px/1.5 Consolas,monospace;background:#f7f9fa;border:1px solid #d6e0e5;border-radius:8px;padding:10px;margin:8px 0}.std p{margin:2px 0}
-.scale{display:flex;gap:8px;flex-wrap:wrap}.scale label{font-weight:normal;margin:0;border:1px solid #9fb0b8;border-radius:8px;padding:6px 12px;cursor:pointer}
-table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;border-bottom:1px solid #d6e0e5;padding:6px 8px}
-[hidden]{display:none!important}@media(max-width:900px){.work{grid-template-columns:1fr}}
+/* Yalnızca deney sayfasına özgü yerleşim; renkler, düğmeler ve kartlar stil.css'ten gelir. */
+[hidden]{display:none!important}
+main{padding-top:28px}
+.alanlar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin:22px 0 18px}
+.alanlar input,.alanlar select{width:100%}
+.onay,.scale label{display:flex;align-items:center;gap:10px;font-weight:400;cursor:pointer}
+.onay{margin:0 0 20px;min-height:44px;font-size:15.5px}
+.onay input,.scale input{width:20px;height:20px;margin:0;flex:none}
+.veri{margin-top:24px}.veri .btn-row{margin:16px 0 6px}
+.veri h3{margin:24px 0 0;font-size:17px;color:var(--brand)}
+#setup-error{margin:14px 0 0;color:var(--crit);font-weight:600}#setup-error:empty{display:none}
+.panel>.notice{margin:18px 0;padding:13px 16px;border:1px solid;border-left-width:4px;border-radius:var(--radius-md)}
+.veri th,.veri td{white-space:nowrap}
+#survey h2{margin-bottom:18px}
+#task-scenario{margin:0;color:var(--ink-secondary)}
+.work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;margin-top:20px}
+.report{max-height:760px;overflow:auto}
+.report .examples{grid-template-columns:minmax(0,1fr)}
+#code{min-height:520px}
+.std{font:13px/1.6 var(--font-mono);background:var(--surface-subtle);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;margin:14px 0;overflow-wrap:anywhere}
+.std p{margin:2px 0}.std pre{font:inherit;white-space:pre-wrap;margin:6px 0}
+fieldset{border:0;padding:0;margin:0 0 24px;min-width:0}legend{padding:0;margin-bottom:10px}
+.scale{display:flex;gap:10px;flex-wrap:wrap}
+.scale label{margin:0;min-height:44px;padding:6px 16px;border:1.5px solid var(--border-strong);border-radius:var(--radius-md)}
+.scale label:hover{border-color:var(--brand);background:var(--surface-subtle)}
+.scale label:has(:checked){border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+#comment{min-height:100px;margin-bottom:20px;font-family:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1.5px solid var(--border-strong);border-radius:var(--radius-md)}
+#comment:focus-visible{border-color:var(--accent);outline:2.5px solid var(--focus-ring);outline-offset:2px}
+/* Oturum sürerken başlık küçülür: koda ve rapora yer kalır. */
+.oturumda .intro-inner{padding-top:14px;padding-bottom:14px}.oturumda .intro-copy h1{font-size:20px;margin:0}.oturumda .intro-copy p{display:none}
+@media(max-width:960px){.work{grid-template-columns:minmax(0,1fr)}.report{max-height:none}#code{min-height:360px}}
+@media(max-width:720px){.alanlar{grid-template-columns:minmax(0,1fr)}}
 </style>
-<header><h1>ErişimKolay · Deney modu</h1><p>Türkçe örnekli rehber ile standart teknik raporun karşılaştırılması</p></header>
-<main>
+</head>
+<body>
+<a class="skip-link" href="#ana-icerik">Ana içeriğe geç</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" id="marka" href="index.html">
+      <svg class="logo" width="40" height="40" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <rect class="logo-zemin" width="48" height="48" rx="13"/>
+        <g class="logo-govde"><path pathLength="1" d="M11 21.5C14.5 25 17.5 29.5 21 36.5 24.5 29.5 30.5 21.5 38 16"/></g>
+        <g class="logo-bas"><circle cx="21.5" cy="15" r="4.8"/></g>
+      </svg>
+      <span>Erişim<span class="brand-kolay">Kolay</span></span>
+    </a>
+    <nav class="topnav" id="menu" aria-label="Ana menü">
+      <a href="index.html">Tarama</a>
+      <a href="index.html#kod-alani">Kodunu dene</a>
+      <a href="rehber.html">Kural rehberi</a>
+      <a href="elle-kontrol.html">Elle kontrol</a>
+      <a href="/deney" aria-current="page">Deney modu</a>
+    </nav>
+  </div>
+</header>
+
+<section class="intro-band" aria-labelledby="deney-title">
+  <div class="intro-inner">
+    <div class="intro-copy">
+      <h1 id="deney-title">Deney modu</h1>
+      <p>Türkçe örnekli rehber ile standart teknik raporun karşılaştırılması.</p>
+    </div>
+  </div>
+</section>
+
+<main id="ana-icerik">
 
 <section class="panel" id="setup">
 <h2>Oturumu başlat (araştırmacı doldurur)</h2>
-<p>Katılımcının adını yazma; yalnızca kod kullan (örnek: K01). Veriler yalnızca bu bilgisayarda saklanır: tarayıcıda ve ErişimKolay klasöründeki <code>deney-verileri/kayitlar.jsonl</code> dosyasında.</p>
+<p class="panel-lead">Katılımcının adını yazma; yalnızca kod kullan (örnek: K01). Veriler yalnızca bu bilgisayarda saklanır: tarayıcıda ve ErişimKolay klasöründeki <code>deney-verileri/kayitlar.jsonl</code> dosyasında.</p>
 <form id="setup-form">
-<label for="pid">Katılımcı kodu</label><input id="pid" type="text" required pattern="[A-Za-z0-9_\-]{1,20}" autocomplete="off" placeholder="K01">
-<label for="exp">Web geliştirme deneyimi</label><select id="exp" required><option value="">Seç</option><option value="0-1">1 yıldan az</option><option value="1-3">1–3 yıl</option><option value="3+">3 yıldan fazla</option></select>
-<label for="a11y">Daha önce erişilebilirlik eğitimi aldı mı?</label><select id="a11y" required><option value="">Seç</option><option value="hayir">Hayır</option><option value="biraz">Kısa bir giriş</option><option value="evet">Evet</option></select>
-<label for="group">Denge grubu</label><select id="group"><option value="auto">Otomatik (koddaki sayıya göre)</option><option value="0">Grup 1: A·Türkçe → B·Standart</option><option value="1">Grup 2: B·Türkçe → A·Standart</option><option value="2">Grup 3: A·Standart → B·Türkçe</option><option value="3">Grup 4: B·Standart → A·Türkçe</option></select>
-<label style="font-weight:normal"><input type="checkbox" id="consent" required> Katılımcı bilgilendirilmiş onam formunu okudu ve onay verdi.</label>
+<div class="alanlar">
+<div><label for="pid">Katılımcı kodu</label><input id="pid" type="text" required pattern="[A-Za-z0-9_\-]{1,20}" autocomplete="off" placeholder="K01"></div>
+<div><label for="exp">Web geliştirme deneyimi</label><select id="exp" required><option value="">Seç</option><option value="0-1">1 yıldan az</option><option value="1-3">1–3 yıl</option><option value="3+">3 yıldan fazla</option></select></div>
+<div><label for="a11y">Daha önce erişilebilirlik eğitimi aldı mı?</label><select id="a11y" required><option value="">Seç</option><option value="hayir">Hayır</option><option value="biraz">Kısa bir giriş</option><option value="evet">Evet</option></select></div>
+<div><label for="group">Denge grubu</label><select id="group"><option value="auto">Otomatik (koddaki sayıya göre)</option><option value="0">Grup 1: A·Türkçe → B·Standart</option><option value="1">Grup 2: B·Türkçe → A·Standart</option><option value="2">Grup 3: A·Standart → B·Türkçe</option><option value="3">Grup 4: B·Standart → A·Türkçe</option></select></div>
+</div>
+<label class="onay"><input type="checkbox" id="consent" required> Katılımcı bilgilendirilmiş onam formunu okudu ve onay verdi.</label>
 <button class="primary" type="submit">Deneyi başlat</button>
 </form>
 <p id="setup-error" role="alert"></p>
-<details style="margin-top:20px"><summary>Araştırmacı paneli: kayıtlı veriler</summary><div id="data-panel"></div>
-<button type="button" id="export-csv">CSV indir</button><button type="button" id="export-json">JSON indir (son kodlar dahil)</button><button type="button" id="clear-data">Tüm verileri sil</button></details>
+<details class="veri"><summary>Araştırmacı paneli: kayıtlı veriler</summary><div id="data-panel"></div>
+<div class="btn-row"><button type="button" id="export-csv">CSV indir</button><button type="button" id="export-json">JSON indir (son kodlar dahil)</button><button type="button" class="danger" id="clear-data">Tüm verileri sil</button></div></details>
 </section>
 
 <section class="panel" id="intro" hidden>
@@ -50,26 +104,27 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;b
 <section id="task" hidden>
 <div class="panel"><h2 id="task-title"></h2><p id="task-scenario"></p></div>
 <div class="work">
-<section class="panel"><label for="code">Düzeltilecek HTML kodu</label><textarea id="code" spellcheck="false"></textarea>
-<button class="primary" id="check" type="button">Kontrol et</button><button id="finish" type="button">Görevi bitir</button>
+<section class="panel"><label for="code">Düzeltilecek HTML kodu</label>
+<div class="editor-shell"><textarea id="code" spellcheck="false"></textarea></div>
+<div class="editor-footer"><div class="btn-row"><button class="primary" id="check" type="button">Kontrol et</button><button id="finish" type="button">Görevi bitir</button></div></div>
 <p id="check-status" role="status" class="muted"></p></section>
-<section class="panel report" aria-labelledby="report-title"><h2 id="report-title">Kontrol raporu</h2><div id="report"></div></section>
+<section class="panel report" aria-labelledby="report-title" tabindex="0"><h2 id="report-title">Kontrol raporu</h2><div id="report"></div></section>
 </div>
 </section>
 
 <section class="panel" id="survey" hidden>
 <h2>Kısa değerlendirme</h2>
 <form id="survey-form">
-<fieldset style="border:0;padding:0"><legend><strong>Rapordaki açıklamalar ne kadar anlaşılırdı?</strong> (1 = hiç anlaşılır değil, 5 = çok anlaşılır)</legend><div class="scale" id="clarity"></div></fieldset>
-<fieldset style="border:0;padding:0;margin-top:14px"><legend><strong>Görev ne kadar zordu?</strong> (1 = çok kolay, 5 = çok zor)</legend><div class="scale" id="difficulty"></div></fieldset>
-<label for="comment">Eklemek istediğin bir şey var mı? (isteğe bağlı)</label><textarea id="comment" style="min-height:80px;font-family:inherit"></textarea>
+<fieldset><legend><strong>Rapordaki açıklamalar ne kadar anlaşılırdı?</strong> (1 = hiç anlaşılır değil, 5 = çok anlaşılır)</legend><div class="scale" id="clarity"></div></fieldset>
+<fieldset><legend><strong>Görev ne kadar zordu?</strong> (1 = çok kolay, 5 = çok zor)</legend><div class="scale" id="difficulty"></div></fieldset>
+<label for="comment">Eklemek istediğin bir şey var mı? (isteğe bağlı)</label><textarea id="comment"></textarea>
 <button class="primary" type="submit">Devam et</button>
 </form>
 </section>
 
 <section class="panel" id="done" hidden>
 <h2>Teşekkürler!</h2><p>Deney tamamlandı. Bilgisayarı araştırmacıya teslim edebilirsin.</p>
-<button type="button" id="new-session">Yeni katılımcı</button>
+<button type="button" class="primary" id="new-session">Yeni katılımcı</button>
 </section>
 
 </main>
@@ -136,7 +191,14 @@ const plans=[[['A','tr'],['B','std']],[['B','tr'],['A','std']],[['A','std'],['B'
 const condNames={tr:'Türkçe örnekli rehber',std:'Standart teknik rapor'};
 const $=id=>document.getElementById(id);
 function addText(parent,tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n;}
-function show(id){['setup','intro','task','survey','done'].forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0);}
+// Oturum sürerken menü ve ana sayfa bağlantısı kapanır: katılımcı kural rehberine geçerse karşılaştırma bozulur.
+function show(id){
+ ['setup','intro','task','survey','done'].forEach(s=>$(s).hidden=s!==id);
+ const oturumda=id!=='setup';
+ document.body.classList.toggle('oturumda',oturumda);$('menu').hidden=oturumda;
+ if(oturumda)$('marka').removeAttribute('href');else $('marka').href='index.html';
+ window.scrollTo(0,0);
+}
 function load(){try{return JSON.parse(localStorage.getItem(STORE))||[];}catch{return [];}}
 function save(rows){localStorage.setItem(STORE,JSON.stringify(rows));}
 
@@ -206,7 +268,7 @@ async function startTask(){
  }catch(err){$('check-status').textContent='Hata: '+err.message+' Sunucunun açık olduğundan emin ol.';$('check').disabled=false;return;}
  current.start=Date.now();
  timer=setTimeout(()=>finishTask('süre doldu'),TIME_LIMIT);
- $('check').disabled=false;$('finish').disabled=false;$('code').focus();
+ $('check').disabled=false;$('finish').disabled=false;$('code').setSelectionRange(0,0);$('code').focus();$('code').scrollTop=0;
 }
 function measure(report){
  const remaining=report.violations.filter(v=>current.initialRules.includes(v.id));
@@ -253,13 +315,15 @@ async function diskeYaz(kayit){
 const csvCols=['participant','group','experience','a11yTraining','order','task','condition','startedAt','durationSec','endReason','checks','initialNodes','remainingNodes','addedNodes','addedRules','solved','clarity','difficulty','comment'];
 function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function csvCell(v){v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+// Geniş tablolar dar ekranda sayfayı taşırmasın diye kendi kutusunda, klavyeyle de kayar.
+function tabloEkle(box,table,ad){const k=document.createElement('div');k.className='table-wrap';k.tabIndex=0;k.setAttribute('role','region');k.setAttribute('aria-label',ad);k.append(table);box.append(k);}
 function renderData(){
  const rows=load(),box=$('data-panel');box.replaceChildren();
  addText(box,'p',`${new Set(rows.map(r=>r.participant)).size} katılımcı, ${rows.length} görev kaydı.`);
  if(!rows.length)return;
  const table=document.createElement('table');const h=table.createTHead().insertRow();['Katılımcı','Grup','Sıra','Görev','Koşul','Süre (sn)','Kontrol','Kalan','Yeni','Çözüldü'].forEach(x=>addText(h,'th',x));
  const b=table.createTBody();rows.forEach(r=>{const row=b.insertRow();[r.participant,r.group,r.order,r.task,condNames[r.condition],r.durationSec,r.checks,r.remainingNodes,r.addedNodes,r.solved===true?'Evet':r.solved===false?'Hayır':'?'].forEach(x=>addText(row,'td',String(x)));});
- box.append(table);
+ tabloEkle(box,table,'Kayıtlı görevler');
  // Koşullara göre özet (betimsel; anlamlılık testi değildir).
  addText(box,'h3','Koşullara göre özet');
  const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:NaN;
@@ -273,7 +337,7 @@ function renderData(){
   const row=sb.insertRow();
   [condNames[c],String(rs.length),fmt(mean(num('durationSec'))/60),solvedKnown.length?'%'+fmt(100*solvedKnown.filter(r=>r.solved).length/solvedKnown.length,0):'—',fmt(mean(num('remainingNodes'))),fmt(mean(num('addedNodes'))),fmt(mean(num('checks'))),fmt(mean(num('clarity'))),fmt(mean(num('difficulty')))].forEach(x=>addText(row,'td',x));
  });
- box.append(st);
+ tabloEkle(box,st,'Koşullara göre özet');
  addText(box,'p','Bu tablo betimseldir. Az katılımcıyla istatistiksel sonuç çıkarılamaz; analiz için CSV dosyasını kullan.','muted');
 }
 $('setup-form').onsubmit=startSession;
@@ -290,4 +354,5 @@ window.addEventListener('beforeunload',e=>{if(current&&current.start&&!current.e
 if(location.protocol==='file:'||serverToken==='SERVER_TOKEN_'+'PLACEHOLDER'){$('setup-error').textContent='Deney modu yerel sunucu gerektirir. Tam sürümü indirip BASLAT.cmd (Windows) veya baslat.sh (macOS/Linux) ile başlat ve /deney adresini aç.';$('setup-form').querySelector('button[type=submit]').disabled=true;}
 renderData();
 </script>
+</body>
 </html>

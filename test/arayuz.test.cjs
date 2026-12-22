@@ -384,17 +384,20 @@ test('üst bölüm ve adım animasyonları 5 saniye içinde biter (WCAG 2.2.2)',
  await page.context().close();
 });
 
-test('logo: üç sayfada aynı, sürüm yazısı ve üst rozet yok, açılışta ve üzerine gelince canlanır',async t=>{
+test('logo: bütün sayfalarda aynı, sürüm yazısı ve üst rozet yok, açılışta ve üzerine gelince canlanır',async t=>{
  if(!tarayici)return t.skip('tarayıcı yok');
  const cizimler=new Set();
- for(const sayfa of ['index.html','rehber.html','elle-kontrol.html']){
-  const page=await sayfaAc(tam.adres+'/'+sayfa);
+ for(const sayfa of ['index.html','rehber.html','elle-kontrol.html','deney.html']){
+  const context=await tarayici.newContext({viewport:{width:1280,height:800}});
+  // Açılış animasyonu kısa sürer; yavaş bilgisayarda kaçmasın diye başlayanlar sayfa açılmadan önce kaydedilmeye başlanır.
+  await context.addInitScript(()=>{window.baslayan=[];document.addEventListener('animationstart',e=>{if(e.target.closest?.('svg.logo'))window.baslayan.push(e.animationName);},true);});
+  const page=await context.newPage();await page.goto(tam.adres+'/'+sayfa,{waitUntil:'load'});
   assert.equal((await page.locator('a.brand').innerText()).trim(),'ErişimKolay',sayfa);
   assert.equal(await page.locator('.brand-version,.ust-etiket').count(),0,sayfa);
   cizimler.add(await page.locator('a.brand svg.logo').innerHTML());
   const adlar=()=>page.evaluate(()=>document.querySelector('svg.logo').getAnimations({subtree:true}).map(a=>a.animationName).sort());
-  assert.deepEqual(await adlar(),['logo-bas-in','logo-ciz','logo-zemin-in'],sayfa);
-  await page.waitForFunction(()=>document.querySelector('svg.logo').getAnimations({subtree:true}).length===0,{},{timeout:3000});
+  await page.waitForFunction(()=>window.baslayan.length>=3&&document.querySelector('svg.logo').getAnimations({subtree:true}).length===0,{},{timeout:5000});
+  assert.deepEqual(await page.evaluate(()=>window.baslayan.sort()),['logo-bas-in','logo-ciz','logo-zemin-in'],sayfa);
   await page.hover('a.brand');
   assert.deepEqual(await adlar(),['logo-bas-zipla','logo-govde-zipla'],sayfa+' üzerine gelince');
   // İmleç çekilince açılış animasyonu baştan oynamamalı.

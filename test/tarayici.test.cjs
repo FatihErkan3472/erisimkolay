@@ -79,3 +79,16 @@ test('taranan sayfa WebSocket ve WebRTC ile dışarı bağlanamaz',async t=>{
   assert.equal(baglanti,0,'sayfa yerel sunucuya bağlandı');
  }finally{await tarayici.close();sunucu.close();}
 });
+
+test('tarama ilerlemesi: aşamalar sırayla, görüntü ve sorun kutuları gerçek',async t=>{
+ if(!tarayiciVar)return t.skip('tarayıcı yok');
+ const olaylar=[];
+ const r=await scan('',{demo:true,ilerleme:p=>olaylar.push(p)});
+ assert.deepEqual(olaylar.map(o=>o.asama).filter((a,i,d)=>a&&a!==d[i-1]),['yukleniyor','kurallar','goruntuler']);
+ assert.ok(olaylar.some(o=>/^data:image\/jpeg;base64,/.test(o.goruntu||'')));
+ const son=olaylar.find(o=>o.kutular);
+ assert.equal(son.sayi,r.violations.reduce((s,v)=>s+v.nodes.length,0));
+ assert.ok(son.kutular.length>=3&&son.kutular.length<=30);
+ assert.ok(son.kutular.every(k=>['x','y','g','b'].every(a=>Number.isFinite(k[a])&&k[a]>=0&&k[a]<=100)&&k.x+k.g<=100.01&&k.y+k.b<=100.01),JSON.stringify(son.kutular));
+ assert.equal('goruntu' in r,false,'canlı görüntü rapora karışmamalı');
+});

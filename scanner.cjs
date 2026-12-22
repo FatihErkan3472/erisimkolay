@@ -184,7 +184,28 @@ const axeCalistir=async selected=>{
  const compact=v=>({id:v.id,impact:v.impact,help:v.help,description:v.description,helpUrl:v.helpUrl,nodes:v.nodes.map(n=>({target:n.target,html:n.html.slice(0,1800),failureSummary:n.failureSummary}))});
  return {version:r.testEngine.version,violations:r.violations.map(compact),incomplete:r.incomplete.map(compact),passes:r.passes.map(p=>p.id),inapplicable:r.inapplicable.map(p=>p.id)};
 };
-async function scan(value,{demo=false,fixed=false}={}) {
+// Bekleme ekranı için sayfanın küçük boyutlu canlı görüntüsü. Alınamazsa tarama etkilenmez.
+// Sayfa yüklenirken (enAz ile) henüz boş olan ekran gönderilmez: tek renk 1280x800 JPEG birkaç KB tutar.
+async function onizleme(page,enAz=0){
+ try{const b=await page.screenshot({type:'jpeg',quality:55,timeout:2500});return b.length<enAz?{}:{goruntu:'data:image/jpeg;base64,'+b.toString('base64')};}catch{return {};}
+}
+// Bulunan sorunların ilk ekrandaki yerleri (görüntünün yüzdesi olarak). Sayfanın yarısından büyük öğeler atlanır.
+async function sorunKutulari(page,violations){
+ const hedefler=violations.flatMap(v=>v.nodes.map(n=>n.target)).filter(h=>h.length===1&&typeof h[0]==='string').map(h=>h[0]).slice(0,120);
+ const ham=await page.evaluate(liste=>liste.map(s=>{try{const r=document.querySelector(s)?.getBoundingClientRect();return r?[r.left,r.top,r.right,r.bottom]:null;}catch{return null;}}),hedefler).catch(()=>[]);
+ const {width:G,height:B}=page.viewportSize(),kutular=[];
+ for(const k of Array.isArray(ham)?ham:[]){
+  // Değerler taranan sayfadan gelir: sayı olmayan veya ekran dışında kalan hiçbir şey geçmez.
+  if(!Array.isArray(k)||!k.every(Number.isFinite)||kutular.length>=30)continue;
+  const sol=Math.max(0,k[0]),ust=Math.max(0,k[1]),sag=Math.min(G,k[2]),alt=Math.min(B,k[3]);
+  if(sag-sol<3||alt-ust<3||(sag-sol)*(alt-ust)>G*B/2)continue;
+  kutular.push({x:sol/G*100,y:ust/B*100,g:(sag-sol)/G*100,b:(alt-ust)/B*100});
+ }
+ return kutular;
+}
+// ilerleme({asama,goruntu,kutular,sayi}): bekleme ekranına canlı durum bildirir; rapora hiçbir şey eklemez.
+async function scan(value,{demo=false,fixed=false,ilerleme=()=>{}}={}) {
+ ilerleme({asama:'yukleniyor'});
  const target=demo?null:parseTarget(value);
  if(target) await publicAddress(target.hostname);
  const browser=await tarayiciAc();
@@ -203,7 +224,7 @@ async function scan(value,{demo=false,fixed=false}={}) {
   let url=request.url();try{const u=new URL(url);url=u.origin+u.pathname;}catch{url=url.slice(0,300);}
   resourceIssues.push({url,type:request.resourceType(),reason});
  };
- let loadTimedOut=false;
+ let loadTimedOut=false,canli=false;
  const pageErrors=[];
  const timer=setTimeout(()=>context.close().catch(()=>{}),40000);
  try {
@@ -227,6 +248,8 @@ async function scan(value,{demo=false,fixed=false}={}) {
   page.on('dialog',dialog=>dialog.dismiss().catch(()=>{}));
   if(demo) await page.setContent(fixed?fixedFixture:fixture,{waitUntil:'domcontentloaded'});
   else {
+   // Sayfa yüklenirken bekleme ekranına canlı görüntü gider; kontroller başlamadan önce durur.
+   canli=true;const yayin=(async()=>{while(canli){ilerleme(await onizleme(page,15_000));await new Promise(r=>setTimeout(r,900));}})();
    try { await page.goto(target.href,{waitUntil:'domcontentloaded',timeout:20000}); }
    catch(e){throw Error(mainError||'Sayfa açılamadı veya zaman aşımına uğradı.');}
    if(mainResponse?.status>=400)throw Error(`Site HTTP ${mainResponse.status} yanıtı verdi. Giriş veya bot koruması olabilir.`);
@@ -234,16 +257,19 @@ async function scan(value,{demo=false,fixed=false}={}) {
    try{await page.waitForLoadState('load',{timeout:8000});}catch{loadTimedOut=true;}
    try{await page.waitForFunction(()=>document.body?.innerText.trim().length>20,{},{timeout:5000});}catch{loadTimedOut=true;}
    await page.waitForTimeout(1200);
+   canli=false;await yayin;
   }
+  ilerleme({asama:'kurallar',...await onizleme(page)});
   await page.addScriptTag({path:path.join(__dirname,'vendor/axe.min.js')});
   const result=await page.evaluate(axeCalistir,rules);
+  ilerleme({asama:'goruntuler',sayi:result.violations.reduce((s,v)=>s+v.nodes.length,0),kutular:await sorunKutulari(page,result.violations)});
   const sonUrl=demo?'':mainResponse?.url||target.href;
   const baglantilar=demo?[]:siteBaglantilari(await page.$$eval('a[href]',as=>as.map(a=>a.getAttribute('href'))).catch(()=>[]),sonUrl,target.href);
   const pageInfo=await page.evaluate(()=>({title:document.title,textLength:document.body?.innerText.trim().length||0,elements:document.querySelectorAll('body *').length}));
   await ogeGoruntuleri(page,result.violations,deadline+5000);
   const quality={limited:taramaSinirliMi({blocked,loadTimedOut,textLength:pageInfo.textLength}),loadTimedOut,pageErrors,pageInfo};
   return {url:demo?'Yerleşik deneme sayfası':sonUrl,variant:demo?(fixed?'düzeltilmiş':'hatalı'):undefined,time:new Date().toISOString(),rules,blocked,resourceIssues,quality,baglantilar,...result};
- } finally {clearTimeout(timer);await context.close().catch(()=>{});await browser.close();}
+ } finally {canli=false;clearTimeout(timer);await context.close().catch(()=>{});await browser.close();}
 }
 // Kod kontrolü ve deney modu: yapıştırılan HTML'i tarar. Sayfa JavaScript'i ve tüm ağ istekleri kapalıdır.
 const axeSource=fs.readFileSync(path.join(__dirname,'vendor/axe.min.js'),'utf8');

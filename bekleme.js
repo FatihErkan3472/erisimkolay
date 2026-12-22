@@ -1,45 +1,45 @@
-// ErişimKolay bekleme ekranı: tarama sürerken sahneyi, geçen süreyi ve mini soruyu yönetir (bağımlılıksız).
-// kurallar.js (explanations, ruleNames) sonrasında yüklenir; işaretlemesi index.html içindeki #bekle öğesidir.
+// ErişimKolay bekleme ekranı: tarama sürerken lazer sahnesini, aşamaları ve geçen süreyi yönetir (bağımlılıksız).
+// İşaretlemesi index.html içindeki #bekle öğesidir. Tam sürümde site görüntüsü, sorun kutuları ve aşama
+// sunucudan canlı gelir (durumAl); web sürümünde yalnızca taslak sahne görünür.
 const bekleme=(()=>{
  const al=id=>document.getElementById(id);
- const kutu=al('bekle'),sure=al('bekle-sure'),durdur=al('bekle-durdur'),konu=al('soru-konu'),secenekler=al('soru-secenekler'),sonuc=al('soru-sonuc'),sonraki=al('soru-sonraki');
- // Sorular kural listesindeki gerçek hatalı/doğru örneklerdir. Uzun, yorum satırıyla cevabı söyleyen ve
- // ileri düzey ARIA örnekleri dışarıda kalır.
- const havuz=Object.keys(explanations).filter(id=>{
-  const [,,,hatali,dogru]=explanations[id];
-  return hatali&&dogru&&!id.startsWith('aria-')&&!/<!--/.test(hatali+dogru)&&Math.max(hatali.length,dogru.length)<=130;
- });
- let sira=[],sayac=null;
- function soruSor(){
-  if(!sira.length){sira=[...havuz];for(let i=sira.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sira[i],sira[j]]=[sira[j],sira[i]];}}
-  const id=sira.pop(),[,neden,,hatali,dogru]=explanations[id];
-  konu.textContent=ruleNames[id]||id;sonuc.textContent='';sonuc.className='';sonraki.hidden=true;secenekler.replaceChildren();
-  const liste=[{kod:hatali,iyi:false},{kod:dogru,iyi:true}];if(Math.random()<0.5)liste.reverse();
-  const dugmeler=liste.map(({kod,iyi},i)=>{
-   const b=document.createElement('button');b.type='button';b.className='soru-secenek';b.dataset.iyi=iyi;
-   const harf=document.createElement('span');harf.className='soru-harf';harf.textContent='AB'[i];
-   const c=document.createElement('code');c.textContent=kod;b.append(harf,c);secenekler.append(b);return b;
-  });
-  dugmeler.forEach(b=>b.onclick=()=>{
-   if(b.getAttribute('aria-disabled'))return;
-   // "disabled" yerine aria-disabled: klavye odağı basılan düğmede kalsın.
-   dugmeler.forEach(d=>{const iyi=d.dataset.iyi==='true';d.setAttribute('aria-disabled','true');d.classList.add(iyi?'dogru':'yanlis');d.querySelector('.soru-harf').textContent=iyi?'Doğru kod':'Hatalı kod';});
-   const bildi=b.dataset.iyi==='true';
-   sonuc.className=bildi?'bildi':'';sonuc.textContent=(bildi?'Doğru! ':'Olmadı, doğrusu diğeri. ')+neden;sonraki.hidden=false;
-  });
+ const kutu=al('bekle'),sure=al('bekle-sure'),durdur=al('bekle-durdur'),goruntu=al('bekle-goruntu'),kutular=al('bekle-kutular'),bulunan=al('bekle-bulunan');
+ const asamalar=[...document.querySelectorAll('.asamalar li')];
+ const SORGU_ARALIGI=600;
+ let tur=0,sayac=null;
+ function asamaGoster(ad){
+  const sira=asamalar.findIndex(li=>li.dataset.asama===ad);if(sira<0)return;
+  asamalar.forEach((li,i)=>{li.classList.toggle('bitti',i<sira);if(i===sira)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');});
  }
- sonraki.onclick=()=>{soruSor();secenekler.firstElementChild.focus();};
+ const yuzde=x=>Math.min(100,Math.max(0,Number(x)||0))+'%';
+ function uygula(d){
+  asamaGoster(d.asama);
+  if(typeof d.goruntu==='string'&&d.goruntu.startsWith('data:image/')){goruntu.src=d.goruntu;goruntu.hidden=false;}
+  if(Array.isArray(d.kutular)&&!kutular.childElementCount)d.kutular.forEach((k,i)=>{
+   const s=document.createElement('span');s.style.cssText=`left:${yuzde(k.x)};top:${yuzde(k.y)};width:${yuzde(k.g)};height:${yuzde(k.b)};animation-delay:${Math.min(i*90,1800)}ms`;kutular.append(s);
+  });
+  if(d.sayi>0){bulunan.querySelector('strong').textContent=String(Number(d.sayi));bulunan.hidden=false;}
+ }
  // 5 saniyeyi geçen hareket durdurulabilmeli (WCAG 2.2.2). Tercih, sayfa açık kaldıkça sonraki taramalarda da geçerli.
  durdur.onclick=()=>{const durgun=al('scan-section').classList.toggle('durgun');durdur.textContent=durgun?'Animasyonu oynat':'Animasyonu durdur';};
  return {
-  basla(adres){
-   const kisa=String(adres).trim().replace(/^https?:\/\//i,'');
-   al('bekle-adres').textContent=kisa.length>38?kisa.slice(0,37)+'…':kisa;
+  // durumAl(no): sunucudaki canlı durumu döndürür; no, elimizdeki görüntünün numarasıdır (aynı görüntü yeniden inmesin).
+  basla(adres,durumAl){
+   const bu=++tur,kisa=String(adres).trim().replace(/^https?:\/\//i,'');
+   al('bekle-adres').textContent=kisa;
+   goruntu.hidden=true;goruntu.removeAttribute('src');kutular.replaceChildren();bulunan.hidden=true;
+   asamaGoster(durumAl?'yukleniyor':'kurallar');
    const bas=Date.now();sure.textContent='0';clearInterval(sayac);
    sayac=setInterval(()=>{sure.textContent=String(Math.floor((Date.now()-bas)/1000));},500);
-   soruSor();kutu.hidden=false;
+   kutu.hidden=false;
+   if(durumAl)(async()=>{
+    for(let no=0;bu===tur;){
+     try{const d=await durumAl(no);if(bu!==tur)return;uygula(d);no=d.no||no;}catch{}
+     await new Promise(r=>setTimeout(r,SORGU_ARALIGI));
+    }
+   })();
   },
   // Ekranı kapatır; klavye odağı içerideyse true döner ki çağıran odağı sonuç başlığına taşısın.
-  bitir(){clearInterval(sayac);const odakta=kutu.contains(document.activeElement);kutu.hidden=true;return odakta;}
+  bitir(){tur++;clearInterval(sayac);const odakta=kutu.contains(document.activeElement);kutu.hidden=true;return odakta;}
  };
 })();

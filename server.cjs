@@ -21,6 +21,8 @@ const assets=new Set(['/kurallar.js','/ortak.js','/ornekler.js','/tarayici-taram
 // Deney kayıtları tarayıcıya ek olarak bu klasöre de yazılır (tarayıcı verisi silinirse kaybolmasın).
 const deneyKlasoru=path.join(__dirname,'deney-verileri');
 const busy={scan:false,html:false};
+// Süren site taramasının bekleme ekranında gösterilen canlı durumu; tarama bitince silinir.
+let durum=null;
 async function govdeOku(req,limit){let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>limit)throw Error('İstek çok büyük.');}return JSON.parse(body||'{}');}
 const server=http.createServer(async(req,res)=>{
  const send=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));};
@@ -36,7 +38,7 @@ const server=http.createServer(async(req,res)=>{
   res.end(fs.readFileSync(path.join(yol.startsWith('/fonts/')||yol.startsWith('/vendor/')?__dirname:uiDir,yol.slice(1))));return;
  }
  if(req.method==='GET'&&yol==='/favicon.ico'){res.writeHead(204);res.end();return;}
- if(req.method!=='POST'||!['/api/scan','/api/demo','/api/html','/api/deney-kayit'].includes(yol)){send(404,{error:'Bulunamadı.'});return;}
+ if(req.method!=='POST'||!['/api/scan','/api/demo','/api/durum','/api/html','/api/deney-kayit'].includes(yol)){send(404,{error:'Bulunamadı.'});return;}
  if(req.headers.origin!==`http://${req.headers.host}`||req.headers['x-erisim-token']!==token){send(403,{error:'Sayfayı yerel sunucudan açıp tekrar dene.'});return;}
  if(yol==='/api/deney-kayit'){
   try{
@@ -48,6 +50,14 @@ const server=http.createServer(async(req,res)=>{
   }catch(e){send(400,{error:e.message});}
   return;
  }
+ if(yol==='/api/durum'){
+  try{
+   // Yalnızca taramayı başlatan sekme (aynı kimlik) durumu görür; elindeki görüntü yeniden gönderilmez.
+   const d=await govdeOku(req,1000),s=durum&&d.kimlik===durum.kimlik?durum:null;
+   send(200,s?{asama:s.asama,no:s.no,sayi:s.sayi,kutular:s.kutular,...(s.no>(Number(d.no)||0)?{goruntu:s.goruntu}:{})}:{asama:null});
+  }catch(e){send(400,{error:e.message});}
+  return;
+ }
  const kind=yol==='/api/html'?'html':'scan';
  if(busy[kind]){send(429,{error:'Bir kontrol devam ediyor. Bitmesini bekle.'});return;}
  busy[kind]=true;
@@ -56,9 +66,12 @@ const server=http.createServer(async(req,res)=>{
   // Deney modu araştırma boyunca aynı 36 kuralla çalışır; kod kontrolü tüm kuralları kullanır.
   if(kind==='html'){send(200,data.kume==='deney'?await scanHtml(data.html,{kurallar:DENEY_KURALLARI}):await scanHtml(data.html,{url:'Kendi kodun'}));return;}
   if(yol==='/api/scan'&&typeof data.url!=='string')throw Error('Site adresi gerekli.');
-  send(200,await scan(data.url,{demo:yol==='/api/demo',fixed:data.fixed===true}));
+  const bu=typeof data.kimlik==='string'&&/^[\w-]{8,64}$/.test(data.kimlik)?{kimlik:data.kimlik,no:0}:null;
+  durum=bu;
+  const ilerleme=p=>{if(bu)Object.assign(bu,p,p.goruntu?{no:bu.no+1}:{});};
+  send(200,await scan(data.url,{demo:yol==='/api/demo',fixed:data.fixed===true,ilerleme}));
  }catch(e){send(400,{error:e.message});}
- finally{busy[kind]=false;}
+ finally{busy[kind]=false;if(kind==='scan')durum=null;}
 });
 server.requestTimeout=60000;
 let deneme=0;

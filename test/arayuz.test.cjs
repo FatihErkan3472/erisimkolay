@@ -404,73 +404,86 @@ test('logo: üç sayfada aynı, sürüm yazısı ve üst rozet yok, açılışta
  assert.equal(cizimler.size,1);
 });
 
-// Bekleme ekranı: tarama sürerken sahne, geçen süre ve mini soru.
-async function bekleyenSayfa(genislik=1280,secenek={},gecikme=4000){
+// Bekleme ekranı: lazer taraması. Site görüntüsü, sorun kutuları ve aşamalar sunucunun /api/durum yanıtından gelir.
+const KUCUK_JPEG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+async function bekleyenSayfa(genislik=1280,secenek={},{gecikme=4000,durum={asama:'goruntuler',no:1,goruntu:KUCUK_JPEG,sayi:7,kutular:[{x:10,y:20,g:30,b:10},{x:50,y:60,g:20,b:8}]},hata=null}={}){
  const page=await sayfaAc(tam.adres+'/',genislik,secenek);
- await page.route('**/api/scan',async route=>{await new Promise(r=>setTimeout(r,gecikme));route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(sahteRapor('https://ornek.com/'))}).catch(()=>{});});
+ await page.route('**/api/scan',async route=>{await new Promise(r=>setTimeout(r,gecikme));route.fulfill(hata?{status:400,contentType:'application/json',body:JSON.stringify({error:hata})}:{status:200,contentType:'application/json',body:JSON.stringify(sahteRapor('https://ornek.com/'))}).catch(()=>{});});
+ await page.route('**/api/durum',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(durum)}).catch(()=>{}));
  await page.fill('#site-url','https://www.ornek.com/urunler');await page.click('#scan-button');
  return page;
 }
-test('bekleme ekranı: adres, geçen süre ve soru görünür; rapor gelince kapanır, odak kaybolmaz',async t=>{
+test('bekleme ekranı: site görüntüsü, sorun kutuları, aşama ve süre görünür; rapor gelince kapanır',async t=>{
  if(!tarayici)return t.skip('tarayıcı yok');
  const page=await bekleyenSayfa();
  const bekle=page.locator('#bekle');
  await bekle.waitFor({state:'visible',timeout:3000});
  assert.equal(await page.locator('#bekle-adres').textContent(),'www.ornek.com/urunler');
+ await page.waitForSelector('#bekle-goruntu:visible',{timeout:3000});
+ assert.equal(await page.locator('#bekle-kutular > *').count(),2);
+ assert.match(await page.locator('#bekle-bulunan').innerText(),/7 sorunlu yer/);
+ assert.equal(await page.locator('.asamalar li[aria-current="step"]').getAttribute('data-asama'),'goruntuler');
+ assert.equal(await page.locator('.asamalar li.bitti').count(),2);
  await page.waitForFunction(()=>Number(document.getElementById('bekle-sure').textContent)>=2,{},{timeout:4000});
- const secenek=page.locator('#bekle .soru-secenek');
- assert.equal(await secenek.count(),2);
- assert.equal(await page.locator('#soru-sonraki').isVisible(),false,'cevap verilmeden sonraki soru düğmesi görünmemeli');
- await secenek.first().focus();await page.keyboard.press('Enter');
- assert.match(await page.locator('#soru-sonuc').innerText(),/^(Doğru!|Olmadı)/);
- await page.hover('#bekle .soru-secenek.dogru');await page.waitForTimeout(300);
- assert.equal(await page.locator('#bekle .soru-secenek.dogru').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(240, 253, 244)','doğru seçenek üzerine gelince de yeşil kalmalı');
- assert.deepEqual((await page.locator('#bekle .soru-harf').allInnerTexts()).sort(),['Doğru kod','Hatalı kod']);
+ await page.locator('#bekle-durdur').focus();
  await page.waitForSelector('#scan-results article.finding',{timeout:10000});
  assert.equal(await bekle.isVisible(),false);
- assert.equal(await page.evaluate(()=>document.activeElement.id),'scan-title');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'scan-title','odak gizlenen düğmeyle kaybolmamalı');
  await page.context().close();
 });
-test('bekleme ekranı: sonraki soru değişir, hata olunca ekran kapanır',async t=>{
+test('bekleme ekranı: hata olunca kapanır, sonraki tarama eski görüntüyle başlamaz',async t=>{
  if(!tarayici)return t.skip('tarayıcı yok');
- const page=await sayfaAc(tam.adres+'/',1280,{reducedMotion:'reduce'});
- await page.route('**/api/scan',async route=>{await new Promise(r=>setTimeout(r,2500));route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error:'Site HTTP 403 yanıtı verdi.'})});});
- await page.fill('#site-url','ornek.com');await page.click('#scan-button');
- await page.locator('#bekle .soru-secenek').first().click();
- const once=await page.locator('#soru-konu').innerText();
- await page.click('#soru-sonraki');
- assert.notEqual(await page.locator('#soru-konu').innerText(),once);
- assert.ok(await page.evaluate(()=>document.activeElement.classList.contains('soru-secenek')));
+ const page=await bekleyenSayfa(1280,{},{gecikme:1500,hata:'Site HTTP 403 yanıtı verdi.'});
+ await page.waitForSelector('#bekle-goruntu:visible',{timeout:3000});
  await page.waitForSelector('#scan-status.notice',{timeout:8000});
  assert.equal(await page.locator('#bekle').isVisible(),false);
+ await page.unroute('**/api/durum');await page.route('**/api/durum',route=>route.fulfill({status:200,contentType:'application/json',body:'{"asama":null}'}));
+ await page.click('#scan-button');await page.locator('#bekle').waitFor({state:'visible'});
+ assert.equal(await page.locator('#bekle-goruntu').isVisible(),false);
+ assert.equal(await page.locator('#bekle-kutular > *').count(),0);
+ assert.equal(await page.locator('#bekle-bulunan').isVisible(),false);
  await page.context().close();
 });
-test('bekleme ekranı: hareket durdurulabilir, hareketi azaltta hiç başlamaz',async t=>{
+test('bekleme ekranı: hareket durdurulabilir, hareketi azaltta lazer yok',async t=>{
  if(!tarayici)return t.skip('tarayıcı yok');
  const calisan=page=>page.evaluate(()=>document.getElementById('scan-section').getAnimations({subtree:true}).filter(a=>a.effect.getComputedTiming().endTime===Infinity&&a.playState==='running').length);
  let page=await bekleyenSayfa();
  await page.locator('#bekle').waitFor({state:'visible'});
  assert.ok(await calisan(page)>=3);
- await page.click('#bekle-durdur');
- assert.equal(await calisan(page),0);
+ await page.click('#bekle-durdur');assert.equal(await calisan(page),0);
  assert.match(await page.locator('#bekle-durdur').innerText(),/oynat/);
  await page.click('#bekle-durdur');assert.ok(await calisan(page)>=3);
  await page.context().close();
  page=await bekleyenSayfa(1280,{reducedMotion:'reduce'});
- await page.locator('#bekle').waitFor({state:'visible'});
+ await page.waitForSelector('#bekle-goruntu:visible',{timeout:3000});
  assert.equal(await calisan(page),0);
+ assert.equal(await page.locator('.lazer').isVisible(),false);
  assert.equal(await page.locator('#bekle-durdur').isVisible(),false);
  await page.context().close();
 });
 test('bekleme ekranı kendi denetiminden geçer, dar ekranda taşmaz',async t=>{
  if(!tarayici)return t.skip('tarayıcı yok');
  for(const genislik of [1280,320]){
-  const page=await bekleyenSayfa(genislik,{reducedMotion:'reduce'},15000);
-  await page.locator('#bekle .soru-secenek').first().click();
+  const page=await bekleyenSayfa(genislik,{reducedMotion:'reduce'},{gecikme:15000});
+  await page.waitForSelector('#bekle-goruntu:visible',{timeout:3000});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth)<=genislik,'taşma '+genislik);
   await page.addScriptTag({path:path.join(kok,'vendor/axe.min.js')});
   const ihlaller=await page.evaluate(async()=>(await axe.run('#scan-section',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}})).violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).join(', ')));
   assert.deepEqual(ihlaller,[],String(genislik));
   await page.context().close();
  }
+});
+test('canlı durum: gerçek taramada görüntü gelir; belirteçsiz veya yabancı kimlikle bilgi verilmez',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const page=await sayfaAc(tam.adres+'/');
+ const izinsiz=await page.evaluate(()=>fetch('/api/durum',{method:'POST',body:'{}'}).then(r=>r.status));
+ assert.equal(izinsiz,403);
+ const yanitlar=[];page.on('response',async r=>{if(r.url().endsWith('/api/durum')&&r.status()===200)yanitlar.push(await r.json().catch(()=>({})));});
+ await page.click('#scan-demo');
+ const yabanci=await page.evaluate(()=>sunucuIstegi('/api/durum',{kimlik:'baskasinin-taramasi',no:0}));
+ assert.deepEqual(yabanci,{asama:null});
+ await page.waitForSelector('#scan-results article.finding',{timeout:60000});
+ assert.ok(yanitlar.some(y=>/^data:image\/jpeg;base64,/.test(y.goruntu||'')),'site görüntüsü hiç gelmedi');
+ assert.ok(yanitlar.filter(y=>y.goruntu).length<=2,'aynı görüntü tekrar tekrar gönderilmemeli');
+ await page.context().close();
 });

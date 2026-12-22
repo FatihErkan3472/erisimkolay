@@ -17,6 +17,7 @@ const playwright = require('playwright');
 const kurallarKaynak = vm.runInContext(fs.readFileSync(path.join(__dirname,'kurallar.js'),'utf8')+';({axeKurallari})',vm.createContext({}));
 const rules = [...kurallarKaynak.axeKurallari];
 const {klavyeTesti,KLAVYE_KURALLARI}=require('./klavye.cjs');
+const {okumaAl}=require('./okuma.cjs');
 // Deney modu araştırma süresince aynı 36 kuralla çalışır; kural eklemek katılımcıların gördüğü raporu değiştirmemeli.
 const DENEY_KURALLARI = ['document-title','html-has-lang','html-lang-valid','image-alt','button-name','link-name','label','color-contrast',
  'empty-heading','heading-order','page-has-heading-one','select-name','input-image-alt','meta-viewport','frame-title','list',
@@ -261,7 +262,10 @@ async function scan(value,{demo=false,fixed=false,ilerleme=()=>{}}={}) {
    await page.waitForTimeout(1200);
    canli=false;await yayin;
   }
-  ilerleme({asama:'kurallar',...await onizleme(page)});
+  const ilkEkran=await onizleme(page);
+  ilerleme({asama:'kurallar',...ilkEkran});
+  // Ekran okuyucunun okuma sırası, sayfaya hiç dokunulmadan alınır.
+  const okuma=await okumaAl(page);
   await page.addScriptTag({path:path.join(__dirname,'vendor/axe.min.js')});
   const result=await page.evaluate(axeCalistir,rules);
   // Bulunan sorunların sayısı ve yerleri; klavye testi yeni sorun bulursa yeniden gönderilir.
@@ -283,7 +287,7 @@ async function scan(value,{demo=false,fixed=false,ilerleme=()=>{}}={}) {
   ilerleme({asama:'goruntuler',...await bulunan()});
   await ogeGoruntuleri(page,result.violations,deadline+5000);
   const quality={limited:taramaSinirliMi({blocked,loadTimedOut,textLength:pageInfo.textLength}),loadTimedOut,pageErrors,pageInfo};
-  return {url:demo?'Yerleşik deneme sayfası':sonUrl,variant:demo?(fixed?'düzeltilmiş':'hatalı'):undefined,time:new Date().toISOString(),rules:klavye?[...rules,...KLAVYE_KURALLARI]:rules,klavye:klavye?.bilgi,blocked,resourceIssues,quality,baglantilar,...result};
+  return {url:demo?'Yerleşik deneme sayfası':sonUrl,variant:demo?(fixed?'düzeltilmiş':'hatalı'):undefined,time:new Date().toISOString(),rules:klavye?[...rules,...KLAVYE_KURALLARI]:rules,klavye:klavye?.bilgi,onizleme:{...ilkEkran,...(okuma?{okuma}:{})},blocked,resourceIssues,quality,baglantilar,...result};
  } finally {canli=false;clearTimeout(timer);await context.close().catch(()=>{});await browser.close();}
 }
 // Kod kontrolü ve deney modu: yapıştırılan HTML'i tarar. Sayfa JavaScript'i ve tüm ağ istekleri kapalıdır.

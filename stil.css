@@ -2752,3 +2752,35 @@ html.js-hareket .nasil-bant.gorundu :is(.s-eklenen, .s-eklenen-yazi) { animation
     gap: 22px;
   }
 }
+
+/* Rapor: engelli kullanıcı gözüyle önizleme (onizleme.js) */
+.onizleme section { margin: 18px 0 26px; }
+.onizleme h3 { margin: 0 0 4px; font-size: 18px; color: var(--brand); }
+.onizleme p { max-width: 74ch; }
+.gorme-secim { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.gorme-ikili { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.gorme-ikili figure { margin: 0; min-width: 0; }
+.gorme-ikili figcaption { margin-top: 6px; font-size: 14.5px; font-weight: 600; color: var(--ink-secondary); }
+.gorme-cerceve { position: relative; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-subtle); }
+.gorme-cerceve img { display: block; width: 100%; height: auto; }
+.gorme-cerceve[data-durum="doteranopi"] img { filter: url(#suzgec-doteranopi); }
+.gorme-cerceve[data-durum="protanopi"] img { filter: url(#suzgec-protanopi); }
+.gorme-cerceve[data-durum="tritanopi"] img { filter: url(#suzgec-tritanopi); }
+.gorme-cerceve[data-durum="renksiz"] img { filter: url(#suzgec-renksiz); }
+.gorme-cerceve[data-durum="bulanik"] img { filter: blur(1.8px); }
+.gorme-cerceve[data-durum="katarakt"] img { filter: blur(1px) contrast(0.55) sepia(0.35) brightness(1.12); }
+.gorme-cerceve[data-durum="tunel"]::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, transparent 14%, rgb(0 0 0 / 0.75) 26%, #000 36%); }
+.gorme-aciklama { margin: 12px 0 0; }
+.okuma-kutu { max-height: 420px; overflow: auto; margin-top: 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.okuma { margin: 0; padding: 0; list-style: none; counter-reset: satir; }
+.okuma li { counter-increment: satir; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 14px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.okuma li::before { content: counter(satir) / ""; flex: none; min-width: 26px; font: 12.5px var(--font-mono); color: var(--ink-muted); }
+.okuma li:last-child { border-bottom: 0; }
+.okuma-tur { flex: none; max-width: 100%; padding: 1px 8px; font-size: 13px; font-weight: 600; color: var(--brand); background: var(--accent-soft); border-radius: var(--radius-sm); }
+.okuma-ad { flex: 1 1 200px; min-width: 0; }
+.okuma .adsiz { background: var(--crit-bg); }
+.okuma .adsiz .okuma-ad { color: var(--crit); font-weight: 600; }
+.okuma .okunan { background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--accent); }
+.okuma-tumu { margin-top: 12px; }
+@media (max-width: 720px) { .gorme-ikili { grid-template-columns: minmax(0, 1fr); } }
+@media print { .onizleme { display: none !important; } }

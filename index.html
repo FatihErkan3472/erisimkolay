@@ -418,6 +418,7 @@
 <script src="ornekler.js"></script>
 <script src="tarayici-tarama.js"></script>
 <script src="bekleme.js"></script>
+<script src="onizleme.js"></script>
 <script>
 const badExample = `<!doctype html>
 <html>
@@ -797,6 +798,7 @@ function raporuGoster(report,{siteOzeti=false,kaydet=true}={}){
  const kb=report.klavye;
  if(kb&&Number.isInteger(kb.ulasilan))addText(scanResults,'p',`Klavye testi: sayfada Tab tuşuyla ${kb.ulasilan} öğe gezildi`+(kb.tuzak?'; odak bir yerde takılıp kaldı.':kb.tamamlandi?', sayfanın sonuna kadar ulaşıldı.':'; süre dolduğu için sayfanın yalnızca bir kısmı gezilebildi.'),'page-line');
  ozetBolumu(report);
+ onizlemeBolumu(report,scanResults);
  summaryCards(report);
  sonRaporuSakla(report);
  if(kaydet){const previous=saveHistory(report);renderHistory();if(previous)comparison(previous,report);}

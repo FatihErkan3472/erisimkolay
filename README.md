@@ -15,6 +15,7 @@ Türkçe web erişilebilirliği kontrol aracı (öğrenci araştırma projesi). 
 | Adres yazarak tarama ve sorunlu öğelerin ekran görüntüsü | | ✓ |
 | Sitenin diğer sayfalarını da tarama (en fazla 5 sayfa) ve site özeti | | ✓ |
 | Klavye testi: klavye tuzağı, Tab ile ulaşılamayan öğe, görünmeyen odak | | ✓ |
+| Engelli kullanıcı gözüyle önizleme: renk körlüğü ve az görme benzetimi, ekran okuyucunun okuma sırası (sesli dinlenebilir) | | ✓ |
 | Deney modu (Türkçe rehber ile standart teknik raporu karşılaştıran kullanıcı çalışması) | | ✓ |
 
 Web sürümünde hiçbir sayfa içeriği bir sunucuya gönderilmez. Fontlar ve kontrol motoru sitenin kendisinden yüklenir.
@@ -56,6 +57,8 @@ npm run paket        # erisimkolay-tam-surum.zip dosyasını depodaki dosyalarda
 |---|---|
 | `kurallar.js` | Kuralların Türkçe açıklamaları, kod örnekleri, WCAG maddeleri ve Bakanlık eşlemesi. Kural listesinin tek kaynağıdır. |
 | `klavye.cjs` | Klavye testi: sayfada gerçek Tab tuşuyla gezinir (yalnızca tam sürüm) |
+| `okuma.cjs` | Ekran okuyucunun okuma sırasını tarayıcının erişilebilirlik ağacından çıkarır (yalnızca tam sürüm) |
+| `onizleme.js` | Raporun "Engelli kullanıcı gözüyle bu sayfa" bölümü |
 | `ortak.js` | Sürüm numarası (`SURUM`), ortak arayüz yardımcıları, rapor doğrulama, satır numarası işaretleme |
 | `index.html` | Tarama, kod kontrolü, yer imi, rapor ve geçmiş |
 | `rehber.html` | Kural rehberi (`?ara=` ile arama yapılabilir) |

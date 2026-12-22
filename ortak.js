@@ -27,7 +27,7 @@ function raporDogrula(veri,bilinen){
  const metin=(x,n=2000)=>typeof x==='string'?x.slice(0,n):'';
  const liste=(x,n=300)=>Array.isArray(x)?x.filter(izinli).slice(0,n):[];
  const onemler=['critical','serious','moderate','minor'];
- const gorselGecerli=g=>typeof g==='string'&&g.length<400_000&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(g);
+ const gorselGecerli=g=>typeof g==='string'&&g.length<900_000&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(g);
  const hedef=t=>(Array.isArray(t)?t:[]).slice(0,10).map(p=>typeof p==='string'?p.slice(0,500):Array.isArray(p)?p.filter(s=>typeof s==='string').map(s=>s.slice(0,500)):null).filter(p=>p&&p.length);
  const sonuclar=x=>(Array.isArray(x)?x:[]).filter(i=>i&&izinli(i.id)).slice(0,200).map(i=>({
   id:i.id,impact:onemler.includes(i.impact)?i.impact:null,help:metin(i.help,500),description:metin(i.description,1000),
@@ -35,13 +35,16 @@ function raporDogrula(veri,bilinen){
   nodes:(Array.isArray(i.nodes)?i.nodes:[]).filter(n=>n&&typeof n==='object').slice(0,100).map(n=>({target:hedef(n.target),html:metin(n.html,1800),failureSummary:metin(n.failureSummary),...(gorselGecerli(n.gorsel)?{gorsel:n.gorsel}:{})}))
  }));
  const zaman=Date.parse(veri.time);
+ const sayi=x=>Number.isInteger(x)&&x>=0?x:0,ok=veri.onizleme?.okuma;
+ const satirlar=(Array.isArray(ok?.satirlar)?ok.satirlar:[]).filter(s=>s&&typeof s==='object'&&/^[a-z-]{1,20}$/.test(s.tur)).slice(0,400).map(s=>({tur:s.tur,ad:metin(s.ad,301),ek:metin(s.ek,400),sorun:s.sorun===true}));
+ const onizleme={...(gorselGecerli(veri.onizleme?.goruntu)?{goruntu:veri.onizleme.goruntu}:{}),...(satirlar.length?{okuma:{satirlar,toplam:sayi(ok.toplam),sorunlu:sayi(ok.sorunlu)}}:{})};
  return {
   url:metin(veri.url,500)||'Bilinmeyen sayfa',variant:metin(veri.variant,50)||undefined,
   time:Number.isFinite(zaman)?new Date(zaman).toISOString():new Date().toISOString(),
   version:metin(veri.version,20),kaynak:metin(veri.kaynak,30)||undefined,
   rules:liste(veri.rules),violations:sonuclar(veri.violations),incomplete:sonuclar(veri.incomplete),
   passes:liste(veri.passes),inapplicable:liste(veri.inapplicable),
-  blocked:Number.isInteger(veri.blocked)&&veri.blocked>=0?veri.blocked:0
+  blocked:sayi(veri.blocked),...(Object.keys(onizleme).length?{onizleme}:{})
  };
 }
 

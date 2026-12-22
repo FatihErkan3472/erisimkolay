@@ -172,8 +172,8 @@ a:hover {
   gap: 10px;
   color: var(--brand);
   font-weight: 700;
-  font-size: 18px;
-  letter-spacing: -0.01em;
+  font-size: 21px;
+  letter-spacing: -0.015em;
   text-decoration: none;
 }
 
@@ -181,27 +181,51 @@ a:hover {
   color: var(--brand);
 }
 
-.brand-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-md);
-  background: var(--accent);
-  color: var(--on-accent);
-  display: grid;
-  place-items: center;
-  flex: none;
+.brand-kolay {
+  color: var(--accent);
 }
 
-.brand-version {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ink-muted);
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  padding: 2px 7px;
-  border-radius: var(--radius-sm);
-  margin-left: 2px;
+/* Logo: onay işareti aynı zamanda kollarını kaldırmış bir insan */
+.logo {
+  flex: none;
+  overflow: visible;
+}
+
+.logo-zemin { fill: var(--accent); }
+.logo-govde path { fill: none; stroke: var(--on-accent); stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1.2; }
+.logo-bas circle { fill: #ffd34d; }
+
+/* Açılışta bir kez: zemin büyür, işaret çizilir, baş yerine düşer */
+.logo-zemin { transform-origin: 24px 24px; animation: logo-zemin-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.logo-govde path { animation: logo-ciz 0.5s 0.3s ease-out backwards; }
+.logo-bas circle { animation: logo-bas-in 0.55s 0.75s cubic-bezier(0.3, 0, 0.6, 1) backwards; }
+
+/* Üzerine gelince ya da klavyeyle odaklanınca: insan sevinçle zıplar.
+   Dıştaki gruplarda çalışır ki bitince açılış animasyonu baştan oynamasın. */
+.brand:is(:hover, :focus-visible) .logo-govde { transform-origin: 21px 38px; animation: logo-govde-zipla 0.6s ease-out; }
+.brand:is(:hover, :focus-visible) .logo-bas { animation: logo-bas-zipla 0.6s ease-out; }
+
+@keyframes logo-zemin-in {
+  from { opacity: 0; transform: scale(0.6); }
+}
+@keyframes logo-ciz {
+  from { stroke-dashoffset: 1.1; }
+}
+@keyframes logo-bas-in {
+  0% { opacity: 0; transform: translateY(-16px); }
+  45% { opacity: 1; transform: translateY(1.5px); }
+  70% { transform: translateY(-3.5px); }
+  100% { transform: none; }
+}
+@keyframes logo-govde-zipla {
+  20% { transform: scale(1.06, 0.88); }
+  50% { transform: translateY(-3px) scale(0.96, 1.06); }
+  80% { transform: scale(1.03, 0.96); }
+}
+@keyframes logo-bas-zipla {
+  20% { transform: translateY(3px); }
+  50% { transform: translateY(-6px); }
+  80% { transform: translateY(1px); }
 }
 
 .topnav {
@@ -346,18 +370,6 @@ a:hover {
   width: 100%;
   height: auto;
   filter: drop-shadow(0 18px 36px rgb(15 23 42 / 0.14));
-}
-
-.ust-etiket {
-  display: inline-block;
-  margin: 0 0 14px !important;
-  padding: 4px 12px;
-  border: 1px solid var(--info-line);
-  border-radius: 999px;
-  background: var(--accent-soft);
-  font-family: var(--font-mono);
-  font-size: 13px !important;
-  color: var(--link) !important;
 }
 
 .intro-inner:has(> .hero-gorsel) h1 {
@@ -1787,11 +1799,6 @@ input[type="checkbox"] {
 
   html {
     scroll-padding-top: 20px;
-  }
-
-  .ust-etiket {
-    font-size: 12px !important;
-    border-radius: 12px;
   }
 }
 

@@ -39,12 +39,9 @@ test('deney modu sabit 36 kuralla çalışır',()=>{
  DENEY_KURALLARI.forEach(id=>assert.ok(kimlikler.includes(id),id));
 });
 
-test('sürüm numarası her yerde aynı',()=>{
+test('sürüm numarası package.json ile aynı',()=>{
  const paket=JSON.parse(oku('package.json'));
  assert.ok(paket.version.startsWith(SURUM+'.'),`package.json ${paket.version}, ortak.js ${SURUM}`);
- for(const sayfa of ['index.html','rehber.html','elle-kontrol.html']){
-  for(const m of oku(sayfa).matchAll(/class="brand-version">v([\d.]+)</g))assert.equal(m[1],SURUM,sayfa);
- }
 });
 
 test('bakanlikDurum raporu kriterlere doğru eşler',()=>{

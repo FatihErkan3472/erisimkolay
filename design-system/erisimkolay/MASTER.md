@@ -29,6 +29,11 @@ Synthesized from `anthropics/skills` (`frontend-design`) and `nextlevelbuilder/u
 
 Print (`@media print`) keeps the light palette, so every component prints dark-on-white.
 
+## Logo
+- **Idea:** the check mark is also a person with raised arms; the yellow dot (`#FFD34D`) is the head. White mark on an accent-blue rounded square, wordmark "Erişim" in `--brand` and "Kolay" in `--accent`. No version number next to it.
+- **Motion:** once on load (square grows, mark draws, head drops in, about 1.3 s); a short jump on hover and keyboard focus. Off under `prefers-reduced-motion`.
+- The same drawing is used in the page headers (`svg.logo`), `favicon.svg` and `og-gorsel.png`; change all of them together.
+
 ## Page Rhythm and Components
 - **Sections are not all boxes.** Order on the landing page: hero with grid, full-width subtle band (`.nasil-bant`, three steps), boxed scan report (`#scan-section`), unboxed tool rows (`.bolum`, `.arac`), tinted bookmarklet block, one two-column code box (`.code-grid`), unboxed history. Only the report and the code tool keep a border.
 - **Empty states show an example.** `#bos-durum` (sample finding) and `.kod-bos` disappear through CSS as soon as results or a loading state exist. Samples are labelled as samples and never printed.

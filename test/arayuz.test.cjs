@@ -383,3 +383,23 @@ test('üst bölüm ve adım animasyonları 5 saniye içinde biter (WCAG 2.2.2)',
  assert.deepEqual(uzun,[]);
  await page.context().close();
 });
+
+test('logo: üç sayfada aynı, sürüm yazısı ve üst rozet yok, açılışta ve üzerine gelince canlanır',async t=>{
+ if(!tarayici)return t.skip('tarayıcı yok');
+ const cizimler=new Set();
+ for(const sayfa of ['index.html','rehber.html','elle-kontrol.html']){
+  const page=await sayfaAc(tam.adres+'/'+sayfa);
+  assert.equal((await page.locator('a.brand').innerText()).trim(),'ErişimKolay',sayfa);
+  assert.equal(await page.locator('.brand-version,.ust-etiket').count(),0,sayfa);
+  cizimler.add(await page.locator('a.brand svg.logo').innerHTML());
+  const adlar=()=>page.evaluate(()=>document.querySelector('svg.logo').getAnimations({subtree:true}).map(a=>a.animationName).sort());
+  assert.deepEqual(await adlar(),['logo-bas-in','logo-ciz','logo-zemin-in'],sayfa);
+  await page.waitForFunction(()=>document.querySelector('svg.logo').getAnimations({subtree:true}).length===0,{},{timeout:3000});
+  await page.hover('a.brand');
+  assert.deepEqual(await adlar(),['logo-bas-zipla','logo-govde-zipla'],sayfa+' üzerine gelince');
+  // İmleç çekilince açılış animasyonu baştan oynamamalı.
+  await page.mouse.move(600,700);assert.ok(!(await adlar()).includes('logo-ciz'),sayfa);
+  await page.context().close();
+ }
+ assert.equal(cizimler.size,1);
+});

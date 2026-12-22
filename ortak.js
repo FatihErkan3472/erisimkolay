@@ -135,5 +135,4 @@ async function sayfalariTara(adresler,tara,ilerleme,durdurulduMu){
  return sonuc;
 }
 
-if(typeof document!=='undefined')document.querySelectorAll('.brand-version').forEach(el=>el.textContent='v'+SURUM);
 if(typeof module!=='undefined')module.exports={SURUM,raporDogrula,satirIsaretle,satirAyikla,ogeTarifi,sayfalariTara};

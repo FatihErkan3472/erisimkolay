@@ -65,6 +65,7 @@ npm run paket        # erisimkolay-tam-surum.zip dosyasını depodaki dosyalarda
 | `rehber.html` | Kural rehberi (`?ara=` ile arama yapılabilir) |
 | `elle-kontrol.html` | 31 Bakanlık kriteri için elle kontrol listesi |
 | `deney.html` | Deney modu (yalnızca tam sürümde) |
+| `sirketbul.cjs` | Konya'daki şirketleri OpenStreetMap'ten bulur (© OpenStreetMap katkıcıları, ODbL) |
 | `toplu.html`, `toplu.js` | Toplu tarama sayfası; liste okuma, sıralama ve mail taslağı (yalnızca tam sürümde) |
 | `yer-imi.js` | Yer imiyle başka sayfalarda çalışan betik |
 | `tarayici-tarama.js` | Web sürümünde kodu yalıtılmış bir çerçevede tarar |

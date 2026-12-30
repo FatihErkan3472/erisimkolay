@@ -40,6 +40,16 @@ function sirketleriOku(metin){
  return {sirketler,uyarilar};
 }
 
+// Bulunan şirketlerden listede henüz olmayan ilk n tanesini satır olarak ekler; elle yazılanlar korunur.
+function listeyeEkle(metin,bulunan,n=15){
+ const anahtar=a=>a.replace(/^https?:\/\/(www\.)?/,'').split('/')[0].toLowerCase();
+ const var_=new Set(sirketleriOku(metin).sirketler.map(s=>anahtar(s.adres)));
+ const yer=Math.max(0,EN_FAZLA_SIRKET-var_.size);
+ const yeni=bulunan.filter(b=>!var_.has(anahtar(b.site))).slice(0,Math.min(n,yer));
+ const eski=metin.trimEnd();
+ return {metin:[...(eski?[eski]:[]),...yeni.map(b=>[b.ad,b.site,b.posta].filter(Boolean).join('; '))].join('\n'),eklenen:yeni.length,dolu:yer===0};
+}
+
 // Rapordan yalnızca sıralama ve mail için gereken kısmı alır. "Önemli": axe'nin kritik veya ciddi dediği sorunlar.
 function raporuOzetle(rapor){
  const agirlik={critical:0,serious:1};
@@ -92,4 +102,4 @@ function topluCsv(sonuclar,aciklamalar){
  return '\ufeff'+satir.map(r=>r.map(hucre).join(';')).join('\r\n');
 }
 
-if(typeof module!=='undefined')module.exports={EN_FAZLA_SIRKET,DENEME_SAYFALARI,ORNEK_LISTE,siteAdresi,sirketleriOku,raporuOzetle,sirala,oneCikanlar,mailTaslagi,topluCsv};
+if(typeof module!=='undefined')module.exports={EN_FAZLA_SIRKET,DENEME_SAYFALARI,ORNEK_LISTE,siteAdresi,sirketleriOku,listeyeEkle,raporuOzetle,sirala,oneCikanlar,mailTaslagi,topluCsv};

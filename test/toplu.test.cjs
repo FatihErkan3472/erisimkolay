@@ -5,7 +5,8 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {kok,oku,kurallar,sunucuBaslat,statikSunucu}=require('./yardimci.cjs');
 const {kapat}=require('../scanner.cjs');
-const {EN_FAZLA_SIRKET,siteAdresi,sirketleriOku,raporuOzetle,sirala,mailTaslagi,topluCsv}=require('../toplu.js');
+const {EN_FAZLA_SIRKET,siteAdresi,sirketleriOku,listeyeEkle,raporuOzetle,sirala,mailTaslagi,topluCsv}=require('../toplu.js');
+const {sirketleriSec,sirketleriBul}=require('../sirketbul.cjs');
 const playwright=require('playwright');
 const {explanations}=kurallar();
 let tarayici=null,sunucu=null,web=null;
@@ -32,6 +33,29 @@ test('liste: bozuk adres, tekrar, bozuk e-posta ve üst sınır uyarı verir',()
  assert.equal(cok.sirketler.length,EN_FAZLA_SIRKET);assert.equal(cok.uyarilar.length,1);
  for(const a of ['javascript:alert(1)','ftp://a.com','localhost','https://u:p@a.com',''])assert.equal(siteAdresi(a),null,a);
 });
+const harita=[
+ {tags:{name:'Mailsiz; Oto',shop:'car',website:'www.oto.com/a#b'}},{tags:{name:'Otel',tourism:'hotel','contact:website':'https://otel.com.tr',email:'info@otel.com.tr'}},
+ {tags:{name:'Otel şube',tourism:'hotel',website:'http://www.otel.com.tr/'}},{tags:{name:'Okul',amenity:'school',website:'https://okul.com'}},
+ {tags:{name:'Belediye',office:'company',website:'https://www.konya.bel.tr'}},{tags:{name:'Zincir',shop:'x',website:'https://z.com','brand:wikidata':'Q1'}},
+ ...[1,2,3].map(i=>({tags:{name:'Banka '+i,office:'financial',website:'https://banka.com/'+i}})),{tags:{shop:'x',website:'https://adsiz.com'}},{tags:{name:'Bozuk',shop:'x',website:'http://'}},{}];
+// Testler gerçek harita servisine gitmez. Sonuç süreç boyunca saklandığından sayfa testi de bu sahte yanıtı görür.
+let haritaIstegi=0;
+const sahteHarita=()=>sirketleriBul(async()=>{haritaIstegi++;return {ok:true,json:async()=>({elements:[...harita,{tags:{name:'Kapanmış',shop:'x',website:'https://kapali.com'}},{tags:{name:'Yavaş',shop:'x',website:'https://yavas.com'}}]})};},
+ async ad=>{const code={'kapali.com':'ENOTFOUND','yavas.com':'ETIMEOUT'}[ad];if(code)throw Object.assign(Error(code),{code});});
+test('harita: yalnızca yerel işletmeler, tekil, mail adresi olan başta',()=>{
+ assert.deepEqual(sirketleriSec(harita),[{ad:'Otel',site:'https://otel.com.tr/',posta:'info@otel.com.tr'},{ad:'Mailsiz Oto',site:'https://www.oto.com/a',posta:''}]);
+});
+test('harita: hata Türkçe ve kalıcı değil, sonuç saklanır',async()=>{
+ await assert.rejects(sirketleriBul(async()=>({ok:false})),/yoğun/);
+ await assert.rejects(sirketleriBul(async()=>{throw Error('x');}),/ulaşılamadı/);
+ assert.deepEqual((await sahteHarita()).map(s=>s.ad),['Otel','Mailsiz Oto','Yavaş']);await sahteHarita();assert.equal(haritaIstegi,1);
+});
+test('listeye ekle: elle yazılanı korur, aynı siteyi eklemez, üst sınırı aşmaz',()=>{
+ const b=[{ad:'Oto',site:'https://www.oto.com/a',posta:''},{ad:'Otel',site:'https://otel.com.tr/',posta:'info@otel.com.tr'}];
+ assert.deepEqual(listeyeEkle('Benim; oto.com\n',b),{metin:'Benim; oto.com\nOtel; https://otel.com.tr/; info@otel.com.tr',eklenen:1,dolu:false});
+ const dolu=Array.from({length:EN_FAZLA_SIRKET},(_,i)=>`s${i}.com`).join('\n');
+ assert.deepEqual(listeyeEkle(dolu,b),{metin:dolu,eklenen:0,dolu:true});
+});
 test('sıralama: önce önemli sorun türü, sonra yer sayısı; hafif sorunlar sayılmaz, taranamayan sonda',()=>{
  const s=sirala([{ad:'x',adres:'https://x.com/',hata:'açılmadı'},sonuc('tekrar',[ihlal('link-name','serious',50)]),
   sonuc('hafif',[ihlal('heading-order','moderate',90)]),sonuc('cok',[ihlal('image-alt','critical',1),ihlal('label','critical',2)]),sonuc('az',[ihlal('link-name','serious',3)])]);
@@ -55,7 +79,7 @@ test('CSV: formül gibi başlayan hücre etkisizleşir',()=>{
 test('sayfa: menü ortak, dosyalar pakete girer',()=>{
  const menu=s=>[.../<nav class="topnav"[\s\S]*?<\/nav>/.exec(s)[0].matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map(m=>m[1]);
  for(const f of ['index.html','elle-kontrol.html','deney.html','toplu.html'])assert.deepEqual(menu(oku(f)),menu(oku('rehber.html')),f);
- for(const f of ['toplu.html','toplu.js'])assert.ok(oku('araclar/paketle.cjs').includes(`'${f}'`),f);
+ for(const f of ['toplu.html','toplu.js','sirketbul.cjs'])assert.ok(oku('araclar/paketle.cjs').includes(`'${f}'`),f);
 });
 test('akış: örnek liste gerçekten taranır, sıralanır, taslak çıkar; ihlal ve taşma yok',async t=>{
  if(!tarayici)return t.skip('tarayıcı yok');
@@ -70,9 +94,11 @@ test('akış: örnek liste gerçekten taranır, sıralanır, taslak çıkar; ihl
   };
   await p.goto(sunucu.adres+'/toplu');await denetle('boş');
   await p.click('#basla');assert.match(await p.innerText('#durum'),/site yok/);
-  await p.click('#ornek');await p.click('#basla');
+  await sahteHarita();await p.click('#bul');await p.waitForFunction(()=>/3 şirket eklendi/.test(document.getElementById('durum').textContent));
+  assert.match(await p.inputValue('#liste'),/^Otel; https:\/\/otel\.com\.tr\/; info@otel\.com\.tr\nMailsiz Oto; /);await denetle('şirketler eklendi');
+  p.on('dialog',d=>d.accept());await p.click('#ornek');await p.click('#basla');
   await p.waitForFunction(()=>document.getElementById('durum').textContent.startsWith('Tarama bitti'),null,{timeout:60000});
-  assert.match(await p.innerText('#durum'),/2 site tarandı/);
+  assert.match(await p.innerText('#durum'),/2 site tarandı/,'taranamayan var: '+(await p.locator('#sonuc-tablo tbody tr').allInnerTexts()).join(' | '));
   assert.equal(await p.evaluate(()=>document.activeElement.id),'sonuc-title');
   const satirlar=await p.locator('#sonuc-tablo tbody tr').allInnerTexts();
   assert.match(satirlar[0],/Örnek Mağaza/);assert.match(satirlar[1],/Örnek Kargo[\s\S]*Önemli sorun bulunmadı/);

@@ -67,10 +67,11 @@
     <h2 id="liste-title">Şirket listesi</h2>
     <label for="liste">Her satıra bir şirket: ad; site; e-posta</label>
     <textarea id="liste" spellcheck="false" aria-describedby="liste-aciklama" placeholder="Örnek Mağaza; ornekmagaza.com; bilgi@ornekmagaza.com"></textarea>
-    <p class="muted" id="liste-aciklama">Excel'den kopyalayıp yapıştırabilirsin. En fazla 50 şirket. Liste ve sonuçlar yalnızca bu tarayıcıda saklanır.</p>
+    <p class="muted" id="liste-aciklama">Excel'den kopyalayıp yapıştırabilirsin. En fazla 50 şirket. Liste ve sonuçlar yalnızca bu tarayıcıda saklanır. Konya şirketleri <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> haritasından alınır (© OpenStreetMap katkıcıları); bilgiler eski olabilir.</p>
     <div class="btn-row">
       <button class="primary" type="button" id="basla">Taramayı başlat</button>
       <button type="button" id="durdur" hidden>Durdur</button>
+      <button type="button" id="bul">Konya'dan 15 şirket ekle</button>
       <button type="button" id="csv-ac">CSV dosyası aç</button>
       <button type="button" id="ornek">Örnek listeyi yükle</button>
       <input type="file" id="csv-dosya" accept=".csv,.txt,text/csv,text/plain" aria-label="CSV dosyası" hidden>
@@ -137,6 +138,7 @@ const $=id=>document.getElementById(id);
 let veri={liste:'',gonderen:'',iletisim:'',esik:3,sonuclar:[]};
 try{const k=JSON.parse(localStorage.getItem(DEPO));if(k&&Array.isArray(k.sonuclar))veri={...veri,...k};}catch{}
 const kaydet=()=>{try{localStorage.setItem(DEPO,JSON.stringify(veri));}catch{}};
+const DUGMELER=['basla','bul','csv-ac','ornek','temizle'];
 let suruyor=false,dur=false;
 
 function durumYaz(metin,sinif=''){$('durum').className=sinif;$('durum').textContent=metin;}
@@ -190,7 +192,7 @@ async function basla(){
  $('uyarilar').replaceChildren();uyarilar.forEach(u=>addText($('uyarilar'),'li',u));
  if(!sirketler.length){durumYaz('Listede taranacak site yok. Her satıra "ad; site; e-posta" yaz.','notice');$('liste').focus();return;}
  suruyor=true;dur=false;veri.sonuclar=[];kaydet();tabloCiz();taslakCiz();
- ['basla','csv-ac','ornek','temizle'].forEach(id=>$(id).disabled=true);$('liste').readOnly=true;
+ DUGMELER.forEach(id=>$(id).disabled=true);$('liste').readOnly=true;
  $('durdur').hidden=false;$('durdur').textContent='Durdur';$('durdur').focus();
  const kayitlar=new Map(sirketler.map(s=>[s.adres,s]));
  try{
@@ -206,7 +208,7 @@ async function basla(){
    kaydet();tabloCiz();
   },(sira,n,adres)=>durumYaz(sira+'/'+n+' taranıyor: '+kayitlar.get(adres).ad,'loading'),()=>dur);
  }finally{
-  suruyor=false;['basla','csv-ac','ornek','temizle'].forEach(id=>$(id).disabled=false);$('liste').readOnly=false;$('durdur').hidden=true;
+  suruyor=false;DUGMELER.forEach(id=>$(id).disabled=false);$('liste').readOnly=false;$('durdur').hidden=true;
  }
  const hata=veri.sonuclar.filter(s=>!s.ozet).length,atlanan=sirketler.length-veri.sonuclar.length;
  durumYaz('Tarama '+(atlanan?'durduruldu':'bitti')+': '+(veri.sonuclar.length-hata)+' site tarandı'+(hata?', '+hata+' site taranamadı':'')+(atlanan?', '+atlanan+' site atlandı':'')+'.','summary');
@@ -216,6 +218,18 @@ $('basla').onclick=basla;
 $('durdur').onclick=()=>{dur=true;$('durdur').textContent='Bu site bitince duracak…';};
 $('liste').oninput=()=>{veri.liste=$('liste').value;kaydet();};
 $('ornek').onclick=()=>{if($('liste').value.trim()&&!confirm('Kutudaki liste silinip örnek liste yazılsın mı?'))return;$('liste').value=veri.liste=ORNEK_LISTE;kaydet();durumYaz('Örnek liste yüklendi. İnternet gerekmez; "Taramayı başlat" düğmesine bas.');};
+$('bul').onclick=async()=>{
+ if(suruyor)return;
+ suruyor=true;$('bul').setAttribute('aria-disabled','true');durumYaz('Haritada Konya şirketleri aranıyor. Bir dakika kadar sürebilir.','loading');
+ try{
+  const r=await fetch('/api/sirketler',{method:'POST',headers:{'Content-Type':'application/json','X-Erisim-Token':serverToken},body:'{}'});
+  const v=await r.json();if(!r.ok)throw Error(v.error||'Şirketler alınamadı.');
+  const e=listeyeEkle($('liste').value,v.sirketler);
+  $('liste').value=veri.liste=e.metin;kaydet();
+  durumYaz(e.eklenen?e.eklenen+' şirket eklendi. İstemediğin satırları silip taramayı başlat.':e.dolu?'Liste dolu: en fazla '+EN_FAZLA_SIRKET+' şirket taranır.':'Haritada eklenecek başka şirket kalmadı.');
+ }catch(e){durumYaz(e instanceof TypeError?'Yerel sunucuya ulaşılamadı. Siyah pencere açık mı?':e.message,'notice');}
+ finally{suruyor=false;$('bul').removeAttribute('aria-disabled');}
+};
 $('csv-ac').onclick=()=>$('csv-dosya').click();
 $('csv-dosya').onchange=async()=>{
  const f=$('csv-dosya').files[0];$('csv-dosya').value='';if(!f)return;
@@ -232,7 +246,7 @@ $('esik').value=veri.esik;$('esik').onchange=()=>{veri.esik=Math.min(30,Math.max
 $('liste').value=veri.liste;
 kaydirilabilir($('tablo-kap'),'Toplu tarama sonuçları');
 tabloCiz();taslakCiz();
-if(!sunucuVar){$('basla').disabled=true;durumYaz('Toplu tarama yalnızca bilgisayara indirilen tam sürümde çalışır.','notice');}
+if(!sunucuVar){$('basla').disabled=$('bul').disabled=true;durumYaz('Toplu tarama yalnızca bilgisayara indirilen tam sürümde çalışır.','notice');}
 </script>
 </body>
 </html>

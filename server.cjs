@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
 const {scan,scanHtml,DENEY_KURALLARI}=require('./scanner.cjs');
+const {sirketleriBul}=require('./sirketbul.cjs');
 // Adres: http://erisimkolay.localhost (tarayıcılar *.localhost adlarını her zaman bu bilgisayara yönlendirir).
 // Önce 80 numaralı port denenir (adreste port görünmez); doluysa veya izin yoksa 8765 kullanılır. Testler PORT ile kendi portunu verir.
 const AD='erisimkolay.localhost';
@@ -38,7 +39,7 @@ const server=http.createServer(async(req,res)=>{
   res.end(fs.readFileSync(path.join(yol.startsWith('/fonts/')||yol.startsWith('/vendor/')?__dirname:uiDir,yol.slice(1))));return;
  }
  if(req.method==='GET'&&yol==='/favicon.ico'){res.writeHead(204);res.end();return;}
- if(req.method!=='POST'||!['/api/scan','/api/demo','/api/durum','/api/html','/api/deney-kayit'].includes(yol)){send(404,{error:'Bulunamadı.'});return;}
+ if(req.method!=='POST'||!['/api/scan','/api/demo','/api/durum','/api/html','/api/deney-kayit','/api/sirketler'].includes(yol)){send(404,{error:'Bulunamadı.'});return;}
  if(req.headers.origin!==`http://${req.headers.host}`||req.headers['x-erisim-token']!==token){send(403,{error:'Sayfayı yerel sunucudan açıp tekrar dene.'});return;}
  if(yol==='/api/deney-kayit'){
   try{
@@ -48,6 +49,10 @@ const server=http.createServer(async(req,res)=>{
    fs.appendFileSync(path.join(deneyKlasoru,'kayitlar.jsonl'),JSON.stringify({...kayit,sunucuKayitZamani:new Date().toISOString()})+'\n');
    send(200,{ok:true,dosya:'deney-verileri/kayitlar.jsonl'});
   }catch(e){send(400,{error:e.message});}
+  return;
+ }
+ if(yol==='/api/sirketler'){
+  try{send(200,{sirketler:await sirketleriBul()});}catch(e){send(502,{error:e.message});}
   return;
  }
  if(yol==='/api/durum'){

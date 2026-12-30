@@ -88,7 +88,9 @@ test('rapordaki önizleme: benzetim seçimi, sesli okuma, denetim ve dar ekran',
   await p.setViewportSize({width:320,height:800});
   // "Hareketi azalt" ayarında 0,01 ms'lik geçişler ilk karede eski yazı boyutunu gösterir; ölçmeden önce iki kare beklenir.
  
+  // Bilgisayar meşgulken iki kare yetmez: sayfa oturana kadar en çok 5 saniye beklenir; kalıcı taşma aşağıda yine yakalanır.
   await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  await p.waitForFunction(()=>document.documentElement.scrollWidth<=innerWidth,null,{timeout:5000}).catch(()=>{});
   assert.deepEqual(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth?[]:[document.documentElement.scrollWidth,innerWidth,...[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+0.5&&!e.closest('.table-wrap')).map(e=>e.tagName+'.'+(e.className.baseVal??e.className)+'#'+e.id+' '+Math.round(e.getBoundingClientRect().right))]),[],'yatay taşma');
  }finally{await c.close();}
 });

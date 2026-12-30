@@ -14,9 +14,9 @@ const izinliHost=h=>[AD,'127.0.0.1','localhost'].some(a=>h===(port===80?a:`${a}:
 const token=crypto.randomBytes(24).toString('hex');
 const csp="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'";
 const uiDir=process.env.ERISIM_UI_DIR||__dirname;
-const pages={'/':'index.html','/index.html':'index.html','/deney':'deney.html','/deney.html':'deney.html','/rehber':'rehber.html','/rehber.html':'rehber.html','/elle-kontrol':'elle-kontrol.html','/elle-kontrol.html':'elle-kontrol.html'};
+const pages={'/':'index.html','/index.html':'index.html','/deney':'deney.html','/deney.html':'deney.html','/rehber':'rehber.html','/rehber.html':'rehber.html','/elle-kontrol':'elle-kontrol.html','/elle-kontrol.html':'elle-kontrol.html','/toplu':'toplu.html','/toplu.html':'toplu.html'};
 const turler={'.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'};
-const assets=new Set(['/kurallar.js','/ortak.js','/ornekler.js','/tarayici-tarama.js','/yer-imi.js','/hareket.js','/bekleme.js','/onizleme.js','/stil.css','/favicon.svg','/og-gorsel.png','/vendor/axe.min.js','/vendor/AXE-LICENSE.txt',
+const assets=new Set(['/kurallar.js','/ortak.js','/ornekler.js','/tarayici-tarama.js','/yer-imi.js','/hareket.js','/bekleme.js','/onizleme.js','/toplu.js','/stil.css','/favicon.svg','/og-gorsel.png','/vendor/axe.min.js','/vendor/AXE-LICENSE.txt',
  ...fs.readdirSync(path.join(__dirname,'fonts')).map(f=>'/fonts/'+f)]);
 // Deney kayıtları tarayıcıya ek olarak bu klasöre de yazılır (tarayıcı verisi silinirse kaybolmasın).
 const deneyKlasoru=path.join(__dirname,'deney-verileri');

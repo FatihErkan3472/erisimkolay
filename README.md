@@ -16,6 +16,7 @@ Türkçe web erişilebilirliği kontrol aracı (öğrenci araştırma projesi). 
 | Sitenin diğer sayfalarını da tarama (en fazla 5 sayfa) ve site özeti | | ✓ |
 | Klavye testi: klavye tuzağı, Tab ile ulaşılamayan öğe, görünmeyen odak | | ✓ |
 | Engelli kullanıcı gözüyle önizleme: renk körlüğü ve az görme benzetimi, ekran okuyucunun okuma sırası (sesli dinlenebilir) | | ✓ |
+| Toplu tarama: şirket listesindeki siteleri tarama, sıralama ve mail taslağı hazırlama (mail göndermez) | | ✓ |
 | Deney modu (Türkçe rehber ile standart teknik raporu karşılaştıran kullanıcı çalışması) | | ✓ |
 
 Web sürümünde hiçbir sayfa içeriği bir sunucuya gönderilmez. Fontlar ve kontrol motoru sitenin kendisinden yüklenir.
@@ -64,6 +65,7 @@ npm run paket        # erisimkolay-tam-surum.zip dosyasını depodaki dosyalarda
 | `rehber.html` | Kural rehberi (`?ara=` ile arama yapılabilir) |
 | `elle-kontrol.html` | 31 Bakanlık kriteri için elle kontrol listesi |
 | `deney.html` | Deney modu (yalnızca tam sürümde) |
+| `toplu.html`, `toplu.js` | Toplu tarama sayfası; liste okuma, sıralama ve mail taslağı (yalnızca tam sürümde) |
 | `yer-imi.js` | Yer imiyle başka sayfalarda çalışan betik |
 | `tarayici-tarama.js` | Web sürümünde kodu yalıtılmış bir çerçevede tarar |
 | `scanner.cjs`, `server.cjs` | Tam sürümün tarayıcı motoru (Playwright) ve yerel sunucusu |

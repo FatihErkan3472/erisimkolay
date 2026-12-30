@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ErişimKolay — Toplu tarama</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stil.css">
+<script src="hareket.js"></script>
+<style>
+/* Yalnızca bu sayfaya özgü yerleşim; renkler, düğmeler ve tablolar stil.css'ten gelir. */
+[hidden]{display:none!important}
+.toplu-alanlar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 24px;margin:18px 0 6px;align-items:end}
+.toplu-alanlar input{width:100%}
+#ana-icerik>.panel+.panel{margin-top:24px}
+.panel>.notice,#durum.notice,#durum.summary{padding:13px 16px;border:1px solid;border-left-width:4px;border-radius:var(--radius-md)}
+.table-wrap+.btn-row{margin-top:16px}
+#liste{min-height:150px}
+#uyarilar:empty{display:none}
+#sonuc-tablo td:nth-child(3),#sonuc-tablo td:nth-child(4){font-variant-numeric:tabular-nums}
+.site-adi{display:block;font-size:13.5px;color:var(--ink-muted)}
+.taslak-kutu{border:1px solid var(--border);border-radius:var(--radius-md);padding:4px 16px;margin:12px 0}
+.taslak-kutu summary{padding:10px 0;font-weight:600;cursor:pointer}
+.taslak-kutu label{margin-top:14px}
+.taslak-kutu input{width:100%}
+.taslak-kutu textarea{min-height:420px;font-family:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1.5px solid var(--border-strong);border-radius:var(--radius-md)}
+.taslak-kutu textarea:focus-visible{border-color:var(--accent);outline:2.5px solid var(--focus-ring);outline-offset:2px}
+.taslak-kutu .btn-row{margin:12px 0}
+@media(max-width:820px){.toplu-alanlar{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#ana-icerik">Ana içeriğe geç</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <svg class="logo" width="40" height="40" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <rect class="logo-zemin" width="48" height="48" rx="13"/>
+        <g class="logo-govde"><path pathLength="1" d="M11 21.5C14.5 25 17.5 29.5 21 36.5 24.5 29.5 30.5 21.5 38 16"/></g>
+        <g class="logo-bas"><circle cx="21.5" cy="15" r="4.8"/></g>
+      </svg>
+      <span>Erişim<span class="brand-kolay">Kolay</span></span>
+    </a>
+    <nav class="topnav" aria-label="Ana menü">
+      <a href="index.html">Tarama</a>
+      <a href="index.html#kod-alani">Kodunu dene</a>
+      <a href="rehber.html">Kural rehberi</a>
+      <a href="elle-kontrol.html">Elle kontrol</a>
+      <a href="/toplu" aria-current="page">Toplu tarama</a>
+      <a href="/deney" class="sunucu">Deney modu</a>
+    </nav>
+  </div>
+</header>
+
+<section class="intro-band" aria-labelledby="toplu-title">
+  <div class="intro-inner">
+    <div class="intro-copy">
+      <h1 id="toplu-title">Birçok siteyi tek seferde tara.</h1>
+      <p>Şirket listesini yapıştır. Siteler sırayla taranır, en çok önemli sorunu olandan başlayarak sıralanır ve her biri için mail taslağı hazırlanır.</p>
+    </div>
+  </div>
+</section>
+
+<main id="ana-icerik">
+  <section class="panel" aria-labelledby="liste-title">
+    <h2 id="liste-title">Şirket listesi</h2>
+    <label for="liste">Her satıra bir şirket: ad; site; e-posta</label>
+    <textarea id="liste" spellcheck="false" aria-describedby="liste-aciklama" placeholder="Örnek Mağaza; ornekmagaza.com; bilgi@ornekmagaza.com"></textarea>
+    <p class="muted" id="liste-aciklama">Excel'den kopyalayıp yapıştırabilirsin. En fazla 50 şirket. Liste ve sonuçlar yalnızca bu tarayıcıda saklanır.</p>
+    <div class="btn-row">
+      <button class="primary" type="button" id="basla">Taramayı başlat</button>
+      <button type="button" id="durdur" hidden>Durdur</button>
+      <button type="button" id="csv-ac">CSV dosyası aç</button>
+      <button type="button" id="ornek">Örnek listeyi yükle</button>
+      <input type="file" id="csv-dosya" accept=".csv,.txt,text/csv,text/plain" aria-label="CSV dosyası" hidden>
+    </div>
+    <p id="durum" role="status"></p>
+    <ul id="uyarilar" class="muted"></ul>
+  </section>
+
+  <section class="panel" id="sonuc-bolum" aria-labelledby="sonuc-title" hidden>
+    <h2 id="sonuc-title" tabindex="-1">Sonuçlar</h2>
+    <p class="panel-lead">Önemli sorun, bir engelli kullanıcının sayfayı kullanmasını engelleyen ya da çok zorlaştıran sorundur (kritik ve ciddi). Yalnızca verilen adresteki sayfa taranır.</p>
+    <div class="table-wrap" id="tablo-kap"><table id="sonuc-tablo"><thead><tr><th scope="col">Sıra</th><th scope="col">Şirket</th><th scope="col">Önemli sorun türü</th><th scope="col">Sorunlu yer</th><th scope="col">Öne çıkan sorun</th></tr></thead><tbody></tbody></table></div>
+    <div class="btn-row">
+      <button type="button" id="csv-indir">Tabloyu indir (CSV)</button>
+      <button type="button" class="danger" id="temizle">Listeyi ve sonuçları sil</button>
+    </div>
+  </section>
+
+  <section class="panel" id="taslak-bolum" aria-labelledby="taslak-title" hidden>
+    <h2 id="taslak-title">Mail taslakları</h2>
+    <p class="notice">ErişimKolay mail göndermez. Hizmet teklif eden mail, yasada ticari ileti sayılır: göndermeden önce İleti Yönetim Sistemi (İYS) kurallarını kontrol et ve bulguları raporda kendin doğrula.</p>
+    <div class="toplu-alanlar">
+      <div><label for="gonderen">Adın soyadın</label><input id="gonderen" type="text" autocomplete="name"></div>
+      <div><label for="iletisim">Telefonun veya e-postan</label><input id="iletisim" type="text"></div>
+      <div><label for="esik">En az kaç önemli sorun türü olana taslak hazırlansın?</label><input id="esik" type="text" inputmode="numeric" maxlength="2" value="3"></div>
+    </div>
+    <p id="taslak-durum" role="status" class="muted"></p>
+    <div id="taslaklar"></div>
+  </section>
+
+  <footer class="site-footer" data-belir>
+    <div class="altbilgi-ust">
+      <div class="altbilgi-marka">
+        <p class="altbilgi-ad">ErişimKolay</p>
+        <p>Türkçe web erişilebilirliği kontrol aracı. Öğrenci araştırma projesi.</p>
+      </div>
+      <div>
+        <p class="altbilgi-baslik">Dayandığı standartlar</p>
+        <ul>
+          <li>WCAG 2.2 (A ve AA başarı ölçütleri)</li>
+          <li>Aile ve Sosyal Hizmetler Bakanlığı A seviyesi kontrol listesi</li>
+        </ul>
+      </div>
+      <div>
+        <p class="altbilgi-baslik">Altyapı</p>
+        <ul>
+          <li>Kontrol motoru: axe-core 4.10.3 (MPL 2.0)</li>
+          <li>Yazı tipleri: Atkinson Hyperlegible Next, IBM Plex Mono (SIL OFL 1.1)</li>
+        </ul>
+      </div>
+    </div>
+    <p class="altbilgi-not">Otomatik tarama sorunların yalnızca bir kısmını bulur; resmî uygunluk tespiti değildir.</p>
+  </footer>
+</main>
+
+<script src="kurallar.js"></script>
+<script src="ortak.js"></script>
+<script src="toplu.js"></script>
+<script>
+const serverToken='SERVER_TOKEN_PLACEHOLDER';
+const sunucuVar=serverToken!=='SERVER_TOKEN_'+'PLACEHOLDER';
+const DEPO='erisimkolay-toplu-v1';
+const $=id=>document.getElementById(id);
+let veri={liste:'',gonderen:'',iletisim:'',esik:3,sonuclar:[]};
+try{const k=JSON.parse(localStorage.getItem(DEPO));if(k&&Array.isArray(k.sonuclar))veri={...veri,...k};}catch{}
+const kaydet=()=>{try{localStorage.setItem(DEPO,JSON.stringify(veri));}catch{}};
+let suruyor=false,dur=false;
+
+function durumYaz(metin,sinif=''){$('durum').className=sinif;$('durum').textContent=metin;}
+async function istek(adres){
+ const deneme=Object.hasOwn(DENEME_SAYFALARI,adres)?DENEME_SAYFALARI[adres]:null;
+ const c=new AbortController(),sure=setTimeout(()=>c.abort(),55000);
+ try{
+  const r=await fetch(deneme?'/api/demo':'/api/scan',{method:'POST',headers:{'Content-Type':'application/json','X-Erisim-Token':serverToken},body:JSON.stringify(deneme||{url:adres}),signal:c.signal});
+  const v=await r.json();if(!r.ok)throw Error(v.error||'Kontrol tamamlanamadı.');
+  return v;
+ }catch(e){throw Error(e.name==='AbortError'?'Tarama zaman aşımına uğradı.':e instanceof TypeError?'Yerel sunucuya ulaşılamadı. Siyah pencere açık mı?':e.message);}
+ finally{clearTimeout(sure);}
+}
+function tabloCiz(){
+ const govde=$('sonuc-tablo').tBodies[0];govde.replaceChildren();
+ $('sonuc-bolum').hidden=!veri.sonuclar.length;
+ sirala(veri.sonuclar).forEach((s,i)=>{
+  const tr=govde.insertRow();addText(tr,'td',i+1);
+  const ad=addText(tr,'td',s.ad);addText(ad,'span',s.adres,'site-adi');
+  if(!s.ozet){addText(tr,'td','Taranamadı: '+s.hata,'st-fail').colSpan=3;return;}
+  addText(tr,'td',s.ozet.onemliTur);addText(tr,'td',s.ozet.onemliYer);
+  const ilk=oneCikanlar(s.ozet,explanations)[0];
+  const td=addText(tr,'td',ilk?explanations[ilk.id][0]:'Önemli sorun bulunmadı');
+  if(s.ozet.sinirli)addText(td,'span','Sayfa eksik yüklendi; sonuç eksik olabilir.','site-adi');
+ });
+}
+function taslakCiz(){
+ const kap=$('taslaklar');kap.replaceChildren();
+ const uygun=sirala(veri.sonuclar).filter(s=>s.ozet&&s.ozet.onemliTur>=veri.esik);
+ $('taslak-bolum').hidden=!veri.sonuclar.some(s=>s.ozet);
+ $('taslak-durum').textContent=uygun.length?uygun.length+' şirket için taslak hazır.':'Bu sınıra ulaşan şirket yok.';
+ uygun.forEach((s,i)=>{
+  const t=mailTaslagi(s,{ad:veri.gonderen,iletisim:veri.iletisim},explanations);
+  const d=document.createElement('details');d.className='taslak-kutu';
+  addText(d,'summary',s.ad+' ('+s.ozet.onemliTur+' önemli sorun türü)');
+  addText(d,'p',s.posta?'Alıcı: '+s.posta:'Alıcı: listede e-posta adresi yok.');
+  const alan=(etiket,tur,deger)=>{const l=addText(d,'label',etiket),e=document.createElement(tur);e.id=(tur==='input'?'konu-':'metin-')+i;l.htmlFor=e.id;e.value=deger;d.append(e);return e;};
+  const konu=alan('Konu','input',t.konu),metin=alan('Mail metni','textarea',t.metin);konu.type='text';
+  const satir=document.createElement('div');satir.className='btn-row';
+  const b=addText(satir,'button','Konu ve metni kopyala');b.type='button';
+  b.onclick=async()=>{
+   try{await navigator.clipboard.writeText('Konu: '+konu.value+'\n\n'+metin.value);$('taslak-durum').textContent=s.ad+' taslağı kopyalandı.';}
+   catch{metin.focus();metin.select();$('taslak-durum').textContent='Kopyalanamadı. Metin seçildi; Ctrl+C ile kopyala.';}
+  };
+  d.append(satir);kap.append(d);
+ });
+}
+async function basla(){
+ if(suruyor)return;
+ const {sirketler,uyarilar}=sirketleriOku($('liste').value);
+ $('uyarilar').replaceChildren();uyarilar.forEach(u=>addText($('uyarilar'),'li',u));
+ if(!sirketler.length){durumYaz('Listede taranacak site yok. Her satıra "ad; site; e-posta" yaz.','notice');$('liste').focus();return;}
+ suruyor=true;dur=false;veri.sonuclar=[];kaydet();tabloCiz();taslakCiz();
+ ['basla','csv-ac','ornek','temizle'].forEach(id=>$(id).disabled=true);$('liste').readOnly=true;
+ $('durdur').hidden=false;$('durdur').textContent='Durdur';$('durdur').focus();
+ const kayitlar=new Map(sirketler.map(s=>[s.adres,s]));
+ try{
+  await sayfalariTara(sirketler.map(s=>s.adres),async adres=>{
+   const s=kayitlar.get(adres);
+   try{
+    let rapor;
+    // Yavaş site ya da meşgul bilgisayar yüzünden zaman aşımı olursa bir kez daha denenir.
+    try{rapor=await istek(adres);}catch(e){if(dur||!/zaman aşımı/.test(e.message))throw e;rapor=await istek(adres);}
+    veri.sonuclar.push({...s,ozet:raporuOzetle(rapor)});
+   }
+   catch(e){veri.sonuclar.push({...s,hata:e.message});}
+   kaydet();tabloCiz();
+  },(sira,n,adres)=>durumYaz(sira+'/'+n+' taranıyor: '+kayitlar.get(adres).ad,'loading'),()=>dur);
+ }finally{
+  suruyor=false;['basla','csv-ac','ornek','temizle'].forEach(id=>$(id).disabled=false);$('liste').readOnly=false;$('durdur').hidden=true;
+ }
+ const hata=veri.sonuclar.filter(s=>!s.ozet).length,atlanan=sirketler.length-veri.sonuclar.length;
+ durumYaz('Tarama '+(atlanan?'durduruldu':'bitti')+': '+(veri.sonuclar.length-hata)+' site tarandı'+(hata?', '+hata+' site taranamadı':'')+(atlanan?', '+atlanan+' site atlandı':'')+'.','summary');
+ tabloCiz();taslakCiz();$('sonuc-title').focus();
+}
+$('basla').onclick=basla;
+$('durdur').onclick=()=>{dur=true;$('durdur').textContent='Bu site bitince duracak…';};
+$('liste').oninput=()=>{veri.liste=$('liste').value;kaydet();};
+$('ornek').onclick=()=>{if($('liste').value.trim()&&!confirm('Kutudaki liste silinip örnek liste yazılsın mı?'))return;$('liste').value=veri.liste=ORNEK_LISTE;kaydet();durumYaz('Örnek liste yüklendi. İnternet gerekmez; "Taramayı başlat" düğmesine bas.');};
+$('csv-ac').onclick=()=>$('csv-dosya').click();
+$('csv-dosya').onchange=async()=>{
+ const f=$('csv-dosya').files[0];$('csv-dosya').value='';if(!f)return;
+ if(f.size>200_000){durumYaz('Dosya çok büyük (en fazla 200 KB).','notice');return;}
+ const b=await f.arrayBuffer();
+ // Türkçe Excel CSV dosyasını çoğu zaman UTF-8 yerine windows-1254 ile kaydeder.
+ let m;try{m=new TextDecoder('utf-8',{fatal:true}).decode(b);}catch{m=new TextDecoder('windows-1254').decode(b);}
+ $('liste').value=veri.liste=m;kaydet();durumYaz(f.name+' yüklendi. Listeyi kontrol edip taramayı başlat.');
+};
+$('csv-indir').onclick=()=>{const url=URL.createObjectURL(new Blob([topluCsv(sirala(veri.sonuclar),explanations)],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='erisimkolay-toplu-tarama.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('temizle').onclick=()=>{if(!confirm('Şirket listesi ve bütün sonuçlar silinsin mi?'))return;veri={...veri,liste:'',sonuclar:[]};$('liste').value='';$('uyarilar').replaceChildren();kaydet();tabloCiz();taslakCiz();durumYaz('Liste ve sonuçlar silindi.');$('liste').focus();};
+[['gonderen','gonderen'],['iletisim','iletisim']].forEach(([id,ad])=>{$(id).value=veri[ad];$(id).onchange=()=>{veri[ad]=$(id).value.trim();kaydet();taslakCiz();};});
+$('esik').value=veri.esik;$('esik').onchange=()=>{veri.esik=Math.min(30,Math.max(1,Math.round(Number($('esik').value))||3));$('esik').value=veri.esik;kaydet();taslakCiz();};
+$('liste').value=veri.liste;
+kaydirilabilir($('tablo-kap'),'Toplu tarama sonuçları');
+tabloCiz();taslakCiz();
+if(!sunucuVar){$('basla').disabled=true;durumYaz('Toplu tarama yalnızca bilgisayara indirilen tam sürümde çalışır.','notice');}
+</script>
+</body>
+</html>
